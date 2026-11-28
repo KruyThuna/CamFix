@@ -2,17 +2,24 @@
 /// Organized by category: logo, banner, service, and qr_code.
 abstract class AppImages {
   // --- Logo & Mascot ---
-  static const String splashBadge = 'assets/images/logo/camfix_splash_badge.png';
+  static const String splashTransparent =
+      'assets/images/logo/camfix_splash_transparent.png';
+  static const String splashBadge =
+      'assets/images/logo/camfix_splash_badge.png';
   static const String mascotLogo = 'assets/images/logo/camfix_mascot_logo.webp';
   static const String robot = 'assets/images/logo/robot.png';
   static const String sharp = 'assets/images/logo/sharp.png';
+  static const String sharpWave = 'assets/images/logo/sharp_wave.png';
 
   // --- Banner ---
-  static const String heroAcTechnician = 'assets/images/banner/hero_ac_technician.png';
+  static const String heroAcTechnician =
+      'assets/images/banner/hero_ac_technician.png';
 
   // --- QR Code & Payments ---
-  static const String khqrStandeeCard = 'assets/images/qr_code/khqr_standee_card.png';
+  static const String khqrStandeeCard =
+      'assets/images/qr_code/khqr_standee_card.png';
 
   // --- Service & Store ---
-  static const String storePlaceholder = 'assets/images/service/store_placeholder.png';
+  static const String storePlaceholder =
+      'assets/images/service/store_placeholder.png';
 }

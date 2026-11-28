@@ -1,14 +1,20 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../l10n/language.dart';
+import '../../services/auth_api.dart';
 import '../../services/connectivity_service.dart';
 import '../../services/current_user.dart';
 import '../../services/token_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/animated_camfix_logo.dart';
 
+/// Clean minimalist splash screen matching Figma "Page 2 - Splash" design.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.logoSize = 180.0});
+
+  final double logoSize;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -66,6 +72,8 @@ class _SplashScreenState extends State<SplashScreen> {
       unawaited(CurrentUser.instance.refresh());
       Navigator.of(context).pushReplacementNamed('/dashboard');
     } else {
+      await AuthApi.instance.clearUserHistory();
+      if (!mounted || !_isCurrent) return;
       Navigator.of(context).pushReplacementNamed('/language');
     }
   }
@@ -79,13 +87,13 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AnimatedCamFixLogo.backgroundColor,
+      backgroundColor: Colors.white,
       body: Stack(
+        fit: StackFit.expand,
         children: [
-          // Center: The pure standalone Mascot Logo from Figma "Page 1 - Splash"
-          const Center(
-            child: AnimatedCamFixLogo(),
-          ),
+          // Center: The pure standalone Mascot Logo from Figma "Page 2 - Splash"
+          Center(child: AnimatedCamFixLogo(size: widget.logoSize)),
+
           // Network retry overlay only if completely offline
           if (_blocked)
             Positioned(
@@ -96,8 +104,11 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.wifi_off_rounded,
-                        color: AppColors.primaryBlue, size: 26),
+                    const Icon(
+                      Icons.wifi_off_rounded,
+                      color: AppColors.primaryBlue,
+                      size: 26,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       AppStrings.t('netOffline'),
@@ -132,10 +143,19 @@ class _SplashScreenState extends State<SplashScreen> {
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                    AppColors.primaryBlue),
+                                  AppColors.primaryBlue,
+                                ),
                               ),
                             )
                           : Text(AppStrings.t('retry')),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _go,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primaryBlue,
+                      ),
+                      child: Text(AppStrings.t('continueAnyway')),
                     ),
                   ],
                 ),

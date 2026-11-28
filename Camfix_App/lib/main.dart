@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'app_settings.dart';
 import 'services/api_config.dart';
 import 'services/connectivity_service.dart';
@@ -39,27 +41,36 @@ import 'screens/profile/privacy_policy_screen.dart';
 import 'screens/profile/favorites_screen.dart';
 import 'screens/receipt/booking_receipt_screen.dart';
 import 'screens/payment/total_spend_screen.dart';
+import 'features/posts/screens/create_post_screen.dart';
+import 'features/posts/screens/post_feed_screen.dart';
 import 'technician/main.dart' show TechnicianPortal;
+
 import 'package:firebase_core/firebase_core.dart';
 
+import 'firebase_options.dart';
+
 Future<void> main() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    try {
-      await Firebase.initializeApp();
-    } catch (e) {
-      debugPrint('Firebase init error: $e');
-    }
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('Firebase init error: $e');
+  }
   // Filter transient browser resize / DevTools inspect ViewInsets assertion in Flutter Web
   FlutterError.onError = (FlutterErrorDetails details) {
     final msg = details.exceptionAsString();
-    if (msg.contains('ViewInsets cannot be negative') || msg.contains('_viewInsets.isNonNegative')) {
+    if (msg.contains('ViewInsets cannot be negative') ||
+        msg.contains('_viewInsets.isNonNegative')) {
       return;
     }
     FlutterError.presentError(details);
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     final msg = error.toString();
-    if (msg.contains('ViewInsets cannot be negative') || msg.contains('_viewInsets.isNonNegative')) {
+    if (msg.contains('ViewInsets cannot be negative') ||
+        msg.contains('_viewInsets.isNonNegative')) {
       return true;
     }
     return false;
@@ -89,7 +100,7 @@ class CamFixApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: AppSettings.instance,
       builder: (context, _) => MaterialApp(
-        title: 'CAM FIX',
+        title: 'CamFix',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
@@ -127,6 +138,8 @@ class CamFixApp extends StatelessWidget {
           '/preference': (context) => const PreferenceScreen(),
           '/privacy-policy': (context) => const PrivacyPolicyScreen(),
           '/favorites': (context) => const FavoritesScreen(),
+          '/posts': (context) => const PostFeedScreen(),
+          '/create-post': (context) => const CreatePostScreen(),
           '/technician': (context) => const TechnicianPortal(),
         },
       ),
