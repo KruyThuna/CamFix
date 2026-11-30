@@ -87,9 +87,9 @@ class _AuthHeaderState extends State<AuthHeader> with TickerProviderStateMixin {
             left: 24,
             child: SafeArea(child: CircleBackButton(onPressed: widget.onBack)),
           ),
-          // CamFix Mascot Logo - slides up smoothly and breathes
+          // Robot mascot - slides up into place.
           Positioned(
-            bottom: -10,
+            top: 16,
             child: FadeTransition(
               opacity: robot,
               child: SlideTransition(
@@ -97,26 +97,48 @@ class _AuthHeaderState extends State<AuthHeader> with TickerProviderStateMixin {
                   begin: const Offset(0, .12),
                   end: Offset.zero,
                 ).animate(robot),
-                child: ScaleTransition(
-                  scale: badge,
-                  child: AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (context, child) => Transform.scale(
-                      scale: 1 + .03 * Curves.easeInOut.transform(_pulse.value),
-                      child: child,
-                    ),
-                    child: SizedBox(
-                      width: 175,
-                      height: 175,
-                      child: Image.asset(
-                        AppImages.splashTransparent,
-                        fit: BoxFit.contain,
-                        semanticLabel: 'CamFix',
-                        errorBuilder: (ctx, err, st) => const Icon(
-                          Icons.handyman,
-                          size: 56,
-                          color: AppColors.primaryBlue,
-                        ),
+                child: const SizedBox(
+                  height: 350,
+                  child: Image(image: AssetImage(AppImages.robot)),
+                ),
+              ),
+            ),
+          ),
+          // CAMFIX logo badge on robot chest - pops in, then breathes.
+          Positioned(
+            bottom: -34,
+            child: ScaleTransition(
+              scale: badge,
+              child: AnimatedBuilder(
+                animation: _pulse,
+                builder: (context, child) => Transform.scale(
+                  scale: 1 + .045 * Curves.easeInOut.transform(_pulse.value),
+                  child: child,
+                ),
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.18),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      AppImages.splashTransparent,
+                      fit: BoxFit.contain,
+                      semanticLabel: 'CamFix',
+                      errorBuilder: (ctx, err, st) => const Icon(
+                        Icons.handyman,
+                        size: 56,
+                        color: AppColors.primaryBlue,
                       ),
                     ),
                   ),

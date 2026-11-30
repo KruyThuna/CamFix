@@ -8,6 +8,7 @@ import '../services/auth_api.dart';
 import '../services/gmail_connect.dart';
 import '../services/token_store.dart';
 import '../services/web_wrapper.dart' as web;
+import 'app_buttons.dart';
 import 'google_logo_widget.dart';
 
 /// "Continue with Google" — picks an email straight from a real Google
@@ -158,22 +159,11 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
       );
     }
 
-    return OutlinedButton.icon(
-      icon: const _GoogleG(),
-      label: Text(
-        _busy ? AppStrings.t('signingIn') : 'Continue with google',
-        style: const TextStyle(
-          color: Color(0xFF0B0C1F),
-          fontWeight: FontWeight.w600,
-          fontSize: 15,
-        ),
-      ),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF0B0C1F),
-        side: const BorderSide(color: Color(0xFF0B0C1F), width: 1.2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-        minimumSize: const Size.fromHeight(50),
-      ),
+    return SecondaryButton(
+      label: _busy
+          ? AppStrings.t('signingIn')
+          : AppStrings.t('continueWithGoogle'),
+      leading: const _GoogleG(),
       onPressed: _busy ? null : _authenticateNative,
     );
   }
