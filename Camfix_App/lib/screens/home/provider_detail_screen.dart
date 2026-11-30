@@ -189,15 +189,19 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       _didInit = true;
       getCurrentLocation().then((fix) {
         if (mounted && fix.ok) {
-          setState(() =>
-              _myPos = LatLng(fix.position!.latitude, fix.position!.longitude));
+          setState(
+            () => _myPos = LatLng(
+              fix.position!.latitude,
+              fix.position!.longitude,
+            ),
+          );
         }
       });
       ServicePricesApi.instance
           .startingPriceFor((arg ?? _fallback).category)
           .then((price) {
-        if (mounted) setState(() => _startingPrice = price);
-      });
+            if (mounted) setState(() => _startingPrice = price);
+          });
     }
     if (_technicianId != null) return;
     final id = (arg ?? _fallback).technicianId;
@@ -266,8 +270,9 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
         await FavoritesApi.instance.add(id);
       }
       if (mounted) {
-        _snack(AppStrings.t(
-            current ? 'removedFromFavorites' : 'addedToFavorites'));
+        _snack(
+          AppStrings.t(current ? 'removedFromFavorites' : 'addedToFavorites'),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -290,11 +295,13 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
   void _snack(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   /// Open the in-app directions map to this technician's shop — a real
@@ -327,28 +334,36 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-            SnackBar(content: Text(AppStrings.t('chatNeedsBooking'))));
+          SnackBar(content: Text(AppStrings.t('chatNeedsBooking'))),
+        );
       return;
     }
-    navigator.pushNamed('/chat-thread',
-        arguments: ChatThreadArgs.fromThread(match));
+    navigator.pushNamed(
+      '/chat-thread',
+      arguments: ChatThreadArgs.fromThread(match),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = _freshProvider ??
+    final provider =
+        _freshProvider ??
         (ModalRoute.of(context)?.settings.arguments as ServiceProvider? ??
             _fallback);
     // Real GPS distance only - the model's default distance is a
     // placeholder, so show nothing rather than a made-up number.
     final km = _myPos != null && provider.hasLocation
-        ? distanceKmBetween(_myPos!.latitude, _myPos!.longitude,
-            provider.latitude, provider.longitude)
+        ? distanceKmBetween(
+            _myPos!.latitude,
+            _myPos!.longitude,
+            provider.latitude,
+            provider.longitude,
+          )
         : null;
     final distance = km == null
         ? ''
         : '${AppSettings.instance.convertKm(km).toStringAsFixed(1)} '
-            '${AppStrings.t(AppSettings.instance.distanceUnitKey)}';
+              '${AppStrings.t(AppSettings.instance.distanceUnitKey)}';
 
     return Scaffold(
       backgroundColor: _surface,
@@ -380,7 +395,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
         color: _bg,
         boxShadow: [
           BoxShadow(
-              color: _p.shadow, blurRadius: 12, offset: const Offset(0, -4)),
+            color: _p.shadow,
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
         ],
       ),
       child: SafeArea(
@@ -400,7 +418,8 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 elevation: 0,
                 textStyle: AppText.button.copyWith(fontSize: 15),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
             ),
           ),
@@ -417,53 +436,68 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
         color: _bg,
         boxShadow: [
           BoxShadow(
-              color: _p.shadow, blurRadius: 12, offset: const Offset(0, -4)),
+            color: _p.shadow,
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              const CircleAvatar(radius: 4, backgroundColor: _green),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                    '1 ${AppStrings.t('selectedWord').toLowerCase()} • ${p.name}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12.5, color: _text)),
-              ),
-              Text(
-                  '${AppStrings.t('estWord')} \$${l.price.toStringAsFixed(l.price == l.price.roundToDouble() ? 0 : 2)}+',
-                  style: const TextStyle(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  const CircleAvatar(radius: 4, backgroundColor: _green),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '1 ${AppStrings.t('selectedWord').toLowerCase()} • ${p.name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12.5, color: _text),
+                    ),
+                  ),
+                  Text(
+                    '${AppStrings.t('estWord')} \$${l.price.toStringAsFixed(l.price == l.price.roundToDouble() ? 0 : 2)}+',
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primaryBlue)),
-            ]),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: () => showBookingSheet(context, p, listing: l),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  foregroundColor: AppColors.white,
-                  elevation: 0,
-                  textStyle: AppText.button.copyWith(fontSize: 15),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(AppStrings.t('continueWithSelected')),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.arrow_forward_rounded, size: 18),
-                ]),
+                      color: AppColors.primaryBlue,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ]),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: () => showBookingSheet(context, p, listing: l),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryBlue,
+                    foregroundColor: AppColors.white,
+                    elevation: 0,
+                    textStyle: AppText.button.copyWith(fontSize: 15),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(AppStrings.t('continueWithSelected')),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_rounded, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -497,8 +531,9 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       _isFavorite == true
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
-                      color:
-                          _isFavorite == true ? const Color(0xFFE5484D) : _text,
+                      color: _isFavorite == true
+                          ? const Color(0xFFE5484D)
+                          : _text,
                       size: 22,
                     ),
                   ),
@@ -506,8 +541,11 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                   tooltip: 'Notifications',
                   onPressed: () =>
                       Navigator.of(context).pushNamed('/notifications'),
-                  icon: Icon(Icons.notifications_none_rounded,
-                      color: _text, size: 22),
+                  icon: Icon(
+                    Icons.notifications_none_rounded,
+                    color: _text,
+                    size: 22,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Profile',
@@ -527,8 +565,9 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       Container(
                         padding: const EdgeInsets.fromLTRB(10, 4, 12, 4),
                         decoration: BoxDecoration(
-                          color: (p.available ? _green : _muted)
-                              .withValues(alpha: 0.14),
+                          color: (p.available ? _green : _muted).withValues(
+                            alpha: 0.14,
+                          ),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -564,21 +603,31 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       if (distance.isNotEmpty)
                         Row(
                           children: [
-                            const Icon(Icons.location_on,
-                                size: 14, color: AppColors.primaryBlue),
+                            const Icon(
+                              Icons.location_on,
+                              size: 14,
+                              color: AppColors.primaryBlue,
+                            ),
                             const SizedBox(width: 3),
-                            Text('$distance ${AppStrings.t('nearby')}',
-                                style: TextStyle(fontSize: 12.5, color: _text)),
+                            Text(
+                              '$distance ${AppStrings.t('nearby')}',
+                              style: TextStyle(fontSize: 12.5, color: _text),
+                            ),
                           ],
                         ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.call,
-                              size: 13, color: AppColors.primaryBlue),
+                          const Icon(
+                            Icons.call,
+                            size: 13,
+                            color: AppColors.primaryBlue,
+                          ),
                           const SizedBox(width: 3),
-                          Text(p.phone,
-                              style: TextStyle(fontSize: 12.5, color: _text)),
+                          Text(
+                            p.phone,
+                            style: TextStyle(fontSize: 12.5, color: _text),
+                          ),
                         ],
                       ),
                     ],
@@ -590,20 +639,26 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                   backgroundColor: _alt,
                   backgroundImage: (p.photoUrl?.isNotEmpty ?? false)
                       ? CachedNetworkImageProvider(
-                          '${ApiClient.instance.baseUrl}${p.photoUrl}')
+                          '${ApiClient.instance.baseUrl}${p.photoUrl}',
+                        )
                       : null,
                   child: (p.photoUrl?.isNotEmpty ?? false)
                       ? null
-                      : const Icon(Icons.person,
-                          size: 42, color: AppColors.primaryBlue),
+                      : const Icon(
+                          Icons.person,
+                          size: 42,
+                          color: AppColors.primaryBlue,
+                        ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text(p.name,
-                  style: AppText.h2.copyWith(fontSize: 20, color: _text)),
+              child: Text(
+                p.name,
+                style: AppText.h2.copyWith(fontSize: 20, color: _text),
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -611,8 +666,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () => _openChat(p),
-                    icon:
-                        const Icon(Icons.chat_bubble_outline_rounded, size: 19),
+                    icon: const Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 19,
+                    ),
                     label: Text(AppStrings.t('messageBtn')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryBlue,
@@ -620,9 +677,12 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       elevation: 0,
                       minimumSize: const Size.fromHeight(52),
                       textStyle: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26)),
+                        borderRadius: BorderRadius.circular(26),
+                      ),
                     ),
                   ),
                 ),
@@ -639,10 +699,13 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       elevation: 0,
                       minimumSize: const Size.fromHeight(52),
                       textStyle: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                       side: BorderSide(color: _line),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(26)),
+                        borderRadius: BorderRadius.circular(26),
+                      ),
                     ),
                   ),
                 ),
@@ -788,12 +851,17 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
             Text(
               _fmt(p.rating),
               style: TextStyle(
-                  fontSize: 34, fontWeight: FontWeight.w800, color: _text),
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+                color: _text,
+              ),
             ),
             _starRow(p.rating, size: 15),
             const SizedBox(height: 4),
-            Text('${p.ratingCount} ${AppStrings.t('ratingCountSuffix')}',
-                style: TextStyle(fontSize: 11.5, color: _muted)),
+            Text(
+              '${p.ratingCount} ${AppStrings.t('ratingCountSuffix')}',
+              style: TextStyle(fontSize: 11.5, color: _muted),
+            ),
           ],
         ),
         const SizedBox(width: 18),
@@ -801,14 +869,17 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
           child: Column(
             children: List.generate(5, (i) {
               final star = 5 - i;
-              final pct =
-                  (i < p.ratingBreakdown.length) ? p.ratingBreakdown[i] : 0;
+              final pct = (i < p.ratingBreakdown.length)
+                  ? p.ratingBreakdown[i]
+                  : 0;
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2.5),
                 child: Row(
                   children: [
-                    Text('$star',
-                        style: TextStyle(fontSize: 11, color: _muted)),
+                    Text(
+                      '$star',
+                      style: TextStyle(fontSize: 11, color: _muted),
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: ClipRRect(
@@ -817,17 +888,20 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                           value: (pct / 100).clamp(0.0, 1.0),
                           minHeight: 7,
                           backgroundColor: _placeholderGrey,
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(_amber),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            _amber,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     SizedBox(
                       width: 30,
-                      child: Text('$pct%',
-                          textAlign: TextAlign.right,
-                          style: TextStyle(fontSize: 11, color: _muted)),
+                      child: Text(
+                        '$pct%',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(fontSize: 11, color: _muted),
+                      ),
                     ),
                   ],
                 ),
@@ -854,14 +928,15 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 options: MapOptions(
                   initialCenter: pos,
                   initialZoom: 15,
-                  interactionOptions:
-                      const InteractionOptions(flags: InteractiveFlag.none),
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.none,
+                  ),
                 ),
                 children: [
                   TileLayer(
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.example.camfix_app',
+                    userAgentPackageName: 'com.cam.camfix_app',
                   ),
                   MarkerLayer(
                     markers: [
@@ -887,8 +962,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               right: 8,
               bottom: 8,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: _surface,
                   borderRadius: BorderRadius.circular(20),
@@ -942,16 +1019,19 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       child: ElevatedButton.icon(
         onPressed: () => _openDirections(p),
         icon: const Icon(Icons.near_me_rounded, size: 20),
-        label: Text(distance.isEmpty
-            ? AppStrings.t('getDirection')
-            : '${AppStrings.t('getDirection')}   ·   $distance'),
+        label: Text(
+          distance.isEmpty
+              ? AppStrings.t('getDirection')
+              : '${AppStrings.t('getDirection')}   ·   $distance',
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: AppColors.white,
           elevation: 0,
           textStyle: AppText.button.copyWith(fontSize: 15),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
     );
@@ -1002,9 +1082,14 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       children: [
         _buildWorkHistory(p),
         const SizedBox(height: 20),
-        Text('${categoryLabel(p.category)} ${_roleLabel(p.role)}',
-            style: TextStyle(
-                fontSize: 15, fontWeight: FontWeight.w800, color: _text)),
+        Text(
+          '${categoryLabel(p.category)} ${_roleLabel(p.role)}',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: _text,
+          ),
+        ),
         const SizedBox(height: 12),
         if (_services.isNotEmpty)
           // At-a-glance: each real listing + its real completed count.
@@ -1022,47 +1107,68 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 ? CachedNetworkImage(
                     imageUrl: '${ApiClient.instance.baseUrl}${p.bannerUrl}',
                     fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => Icon(_categoryIcon(p.category),
-                        size: 52, color: _muted.withValues(alpha: 0.5)),
+                    errorWidget: (_, __, ___) => Icon(
+                      _categoryIcon(p.category),
+                      size: 52,
+                      color: _muted.withValues(alpha: 0.5),
+                    ),
                   )
-                : Icon(_categoryIcon(p.category),
-                    size: 52, color: _muted.withValues(alpha: 0.5)),
+                : Icon(
+                    _categoryIcon(p.category),
+                    size: 52,
+                    color: _muted.withValues(alpha: 0.5),
+                  ),
           ),
         ),
         const SizedBox(height: 14),
-        Text(categoryLabel(p.category),
-            style: AppText.h2.copyWith(fontSize: 20, color: _text)),
+        Text(
+          categoryLabel(p.category),
+          style: AppText.h2.copyWith(fontSize: 20, color: _text),
+        ),
         const SizedBox(height: 6),
-        Row(children: [
-          _starRow(p.rating, size: 20),
-          if (p.ratingCount > 0) ...[
-            const SizedBox(width: 8),
-            Text('${_fmt(p.rating)} (${p.ratingCount})',
-                style: TextStyle(fontSize: 12, color: _muted)),
+        Row(
+          children: [
+            _starRow(p.rating, size: 20),
+            if (p.ratingCount > 0) ...[
+              const SizedBox(width: 8),
+              Text(
+                '${_fmt(p.rating)} (${p.ratingCount})',
+                style: TextStyle(fontSize: 12, color: _muted),
+              ),
+            ],
           ],
-        ]),
+        ),
         const SizedBox(height: 8),
-        Row(children: [
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              color: AppColors.primaryBlue.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(5),
+        Row(
+          children: [
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: AppColors.primaryBlue.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                size: 15,
+                color: AppColors.white,
+              ),
             ),
-            child: const Icon(Icons.check_rounded,
-                size: 15, color: AppColors.white),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
                 jobs > 0
                     ? '$jobs ${AppStrings.t('jobCompletedSuffix')}'
                     : AppStrings.t('noJobsCompletedYet'),
                 style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: _text)),
-          ),
-        ]),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: _text,
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 16),
         if (_loadingServices)
           const Padding(
@@ -1144,14 +1250,17 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       width: double.infinity,
                       color: _alt,
                       child: CachedNetworkImage(
-                        imageUrl: '${ApiClient.instance.baseUrl}${work.photoUrl}',
+                        imageUrl:
+                            '${ApiClient.instance.baseUrl}${work.photoUrl}',
                         fit: BoxFit.cover,
-                        placeholder: (_, __) => const Center(
-                          child: CircularProgressIndicator(),
-                        ),
+                        placeholder: (_, __) =>
+                            const Center(child: CircularProgressIndicator()),
                         errorWidget: (_, __, ___) => Center(
-                          child: Icon(Icons.broken_image_outlined,
-                              size: 48, color: _muted),
+                          child: Icon(
+                            Icons.broken_image_outlined,
+                            size: 48,
+                            color: _muted,
+                          ),
                         ),
                       ),
                     ),
@@ -1175,8 +1284,11 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                               color: _green.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.task_alt_rounded,
-                                color: _green, size: 22),
+                            child: const Icon(
+                              Icons.task_alt_rounded,
+                              color: _green,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -1186,9 +1298,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                                 Text(
                                   categoryLabel(work.category),
                                   style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color: _text),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: _text,
+                                  ),
                                 ),
                                 Text(
                                   'ID: #${work.id}',
@@ -1199,7 +1312,9 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: _green.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(12),
@@ -1207,9 +1322,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                             child: Text(
                               AppStrings.t('done'),
                               style: const TextStyle(
-                                  color: _green,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12),
+                                color: _green,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         ],
@@ -1217,20 +1333,26 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       Divider(height: 24, color: _line),
                       Row(
                         children: [
-                          Icon(Icons.person_outline_rounded,
-                              size: 18, color: _muted),
+                          Icon(
+                            Icons.person_outline_rounded,
+                            size: 18,
+                            color: _muted,
+                          ),
                           const SizedBox(width: 8),
-                          Text('${AppStrings.t('customer')}: ',
-                              style: TextStyle(color: _muted, fontSize: 13)),
+                          Text(
+                            '${AppStrings.t('customer')}: ',
+                            style: TextStyle(color: _muted, fontSize: 13),
+                          ),
                           Expanded(
                             child: Text(
                               work.customerName.isEmpty
                                   ? AppStrings.t('camfixUser')
                                   : work.customerName,
                               style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                  color: _text),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                                color: _text,
+                              ),
                             ),
                           ),
                         ],
@@ -1238,20 +1360,26 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          Icon(Icons.calendar_today_outlined,
-                              size: 18, color: _muted),
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                            color: _muted,
+                          ),
                           const SizedBox(width: 8),
-                          Text('${AppStrings.t('completed')}: ',
-                              style: TextStyle(color: _muted, fontSize: 13)),
+                          Text(
+                            '${AppStrings.t('completed')}: ',
+                            style: TextStyle(color: _muted, fontSize: 13),
+                          ),
                           Expanded(
                             child: Text(
                               work.completedAt == null
                                   ? '—'
                                   : _dateLabel(work.completedAt!),
                               style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                  color: _text),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                                color: _text,
+                              ),
                             ),
                           ),
                         ],
@@ -1261,11 +1389,16 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.location_on_outlined,
-                                size: 18, color: _muted),
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 18,
+                              color: _muted,
+                            ),
                             const SizedBox(width: 8),
-                            Text('${AppStrings.t('address')}: ',
-                                style: TextStyle(color: _muted, fontSize: 13)),
+                            Text(
+                              '${AppStrings.t('address')}: ',
+                              style: TextStyle(color: _muted, fontSize: 13),
+                            ),
                             Expanded(
                               child: Text(
                                 work.address,
@@ -1280,11 +1413,16 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.description_outlined,
-                                size: 18, color: _muted),
+                            Icon(
+                              Icons.description_outlined,
+                              size: 18,
+                              color: _muted,
+                            ),
                             const SizedBox(width: 8),
-                            Text('${AppStrings.t('descriptionLabel')}: ',
-                                style: TextStyle(color: _muted, fontSize: 13)),
+                            Text(
+                              '${AppStrings.t('descriptionLabel')}: ',
+                              style: TextStyle(color: _muted, fontSize: 13),
+                            ),
                             Expanded(
                               child: Text(
                                 work.description,
@@ -1312,15 +1450,18 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       foregroundColor: AppColors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.calendar_month_rounded, size: 18),
                         const SizedBox(width: 8),
-                        Text(AppStrings.t('bookNow'),
-                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          AppStrings.t('bookNow'),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                   ),
@@ -1335,45 +1476,51 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
   }
 
   Widget _buildWorkHistory([ServiceProvider? p]) {
-    final displayedWork = _showAllWork ? _completedWork : _completedWork.take(3);
+    final displayedWork = _showAllWork
+        ? _completedWork
+        : _completedWork.take(3);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Expanded(child: _sectionTitle(AppStrings.t('completedWorkHistory'))),
-          if (_completedWork.length > 3)
-            TextButton(
-              onPressed: () => setState(() => _showAllWork = !_showAllWork),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _showAllWork
-                        ? AppStrings.t('showLess')
-                        : AppStrings.t('seeAll'),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
+        Row(
+          children: [
+            Expanded(
+              child: _sectionTitle(AppStrings.t('completedWorkHistory')),
+            ),
+            if (_completedWork.length > 3)
+              TextButton(
+                onPressed: () => setState(() => _showAllWork = !_showAllWork),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _showAllWork
+                          ? AppStrings.t('showLess')
+                          : AppStrings.t('seeAll'),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primaryBlue,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(
+                      _showAllWork
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.chevron_right_rounded,
+                      size: 16,
                       color: AppColors.primaryBlue,
                     ),
-                  ),
-                  const SizedBox(width: 2),
-                  Icon(
-                    _showAllWork
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.chevron_right_rounded,
-                    size: 16,
-                    color: AppColors.primaryBlue,
-                  ),
-                ],
+                  ],
+                ),
               ),
+            IconButton(
+              tooltip: AppStrings.t('retry'),
+              onPressed: _loadingWork ? null : () => _loadWork(),
+              icon: const Icon(Icons.refresh_rounded),
             ),
-          IconButton(
-            tooltip: AppStrings.t('retry'),
-            onPressed: _loadingWork ? null : () => _loadWork(),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ]),
+          ],
+        ),
         for (final work in displayedWork)
           Card(
             color: _surface,
@@ -1394,7 +1541,8 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: CachedNetworkImage(
-                          imageUrl: '${ApiClient.instance.baseUrl}${work.photoUrl}',
+                          imageUrl:
+                              '${ApiClient.instance.baseUrl}${work.photoUrl}',
                           width: 48,
                           height: 48,
                           fit: BoxFit.cover,
@@ -1402,13 +1550,21 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                             width: 48,
                             height: 48,
                             color: _alt,
-                            child: const Icon(Icons.photo_outlined, size: 20, color: Colors.grey),
+                            child: const Icon(
+                              Icons.photo_outlined,
+                              size: 20,
+                              color: Colors.grey,
+                            ),
                           ),
                           errorWidget: (_, __, ___) => Container(
                             width: 48,
                             height: 48,
                             color: _green.withValues(alpha: 0.12),
-                            child: const Icon(Icons.task_alt_rounded, color: _green, size: 24),
+                            child: const Icon(
+                              Icons.task_alt_rounded,
+                              color: _green,
+                              size: 24,
+                            ),
                           ),
                         ),
                       )
@@ -1420,7 +1576,11 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                           color: _green.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.task_alt_rounded, color: _green, size: 24),
+                        child: const Icon(
+                          Icons.task_alt_rounded,
+                          color: _green,
+                          size: 24,
+                        ),
                       ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1474,7 +1634,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               borderRadius: BorderRadius.circular(16),
               onTap: () => setState(() => _showAllWork = !_showAllWork),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 11,
+                  horizontal: 16,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryBlue.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(16),
@@ -1521,8 +1684,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
             label: Text(AppStrings.t('workHistoryError')),
           )
         else if (_completedWork.isEmpty)
-          Text(AppStrings.t('noJobsCompletedYet'),
-              style: TextStyle(color: _muted)),
+          Text(
+            AppStrings.t('noJobsCompletedYet'),
+            style: TextStyle(color: _muted),
+          ),
         if (_moreWork && !_loadingWork && !_workError)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1541,7 +1706,9 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primaryBlue,
                   side: const BorderSide(color: AppColors.primaryBlue),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                 ),
               ),
             ),
@@ -1549,7 +1716,6 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       ],
     );
   }
-
 
   /// Glowing pill: one real listing and its real completed-job count.
   Widget _skillPill(ServiceProvider p, TechnicianServiceListing listing) {
@@ -1559,32 +1725,46 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       decoration: BoxDecoration(
         color: _surface,
         borderRadius: BorderRadius.circular(28),
-        border:
-            Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.12)),
+        border: Border.all(
+          color: AppColors.primaryBlue.withValues(alpha: 0.12),
+        ),
         boxShadow: [
           BoxShadow(
-              color: AppColors.primaryBlue.withValues(alpha: 0.16),
-              blurRadius: 14,
-              spreadRadius: 1),
+            color: AppColors.primaryBlue.withValues(alpha: 0.16),
+            blurRadius: 14,
+            spreadRadius: 1,
+          ),
         ],
       ),
       child: Row(
         children: [
-          Icon(_listingIcon(listing.title, p.category),
-              color: AppColors.primaryBlue, size: 26),
+          Icon(
+            _listingIcon(listing.title, p.category),
+            color: AppColors.primaryBlue,
+            size: 26,
+          ),
           const SizedBox(width: 14),
           Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(listing.title,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  listing.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12.5, color: _muted)),
-              const SizedBox(height: 1),
-              Text('${listing.completedJobCount}',
+                  style: TextStyle(fontSize: 12.5, color: _muted),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  '${listing.completedJobCount}',
                   style: TextStyle(
-                      fontSize: 17, fontWeight: FontWeight.w800, color: _text)),
-            ]),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: _text,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1594,7 +1774,9 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
   /// One of the technician's own real listings. Tapping selects it (one at a
   /// time - a booking is for one service); the bottom bar then books it.
   Widget _buildListingCard(
-      ServiceProvider p, TechnicianServiceListing listing) {
+    ServiceProvider p,
+    TechnicianServiceListing listing,
+  ) {
     final selected = _selectedListingId == listing.id;
     // The listing's own photo; otherwise an icon (not the same technician
     // picture repeated on every card).
@@ -1610,117 +1792,161 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
           color: _surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-              color: selected ? AppColors.primaryBlue : _line,
-              width: selected ? 1.8 : 1),
+            color: selected ? AppColors.primaryBlue : _line,
+            width: selected ? 1.8 : 1,
+          ),
           boxShadow: [
             BoxShadow(
-                color: _p.shadow, blurRadius: 10, offset: const Offset(0, 3)),
+              color: _p.shadow,
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
           ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Flexible(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: _green.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(_categoryIcon(p.category), size: 11, color: _green),
-                    const SizedBox(width: 3),
-                    Flexible(
-                      child: Text(categoryLabel(p.category),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _green.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _categoryIcon(p.category),
+                          size: 11,
+                          color: _green,
+                        ),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            categoryLabel(p.category),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w700,
-                              color: _green)),
+                              color: _green,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ]),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected ? AppColors.primaryBlue : Colors.transparent,
-                  border: Border.all(
+                const SizedBox(width: 4),
+                Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: selected
+                        ? AppColors.primaryBlue
+                        : Colors.transparent,
+                    border: Border.all(
                       color: selected ? AppColors.primaryBlue : _muted,
-                      width: 1.5),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: selected
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 13,
+                          color: AppColors.white,
+                        )
+                      : null,
                 ),
-                child: selected
-                    ? const Icon(Icons.check_rounded,
-                        size: 13, color: AppColors.white)
-                    : null,
-              ),
-            ]),
+              ],
+            ),
             const SizedBox(height: 8),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  color: _placeholderGrey,
-                  child: photo != null
-                      ? CachedNetworkImage(
-                          imageUrl: '${ApiClient.instance.baseUrl}$photo',
-                          fit: BoxFit.cover,
-                          errorWidget: (_, __, ___) => Icon(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    color: _placeholderGrey,
+                    child: photo != null
+                        ? CachedNetworkImage(
+                            imageUrl: '${ApiClient.instance.baseUrl}$photo',
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => Icon(
                               _listingIcon(listing.title, p.category),
                               size: 20,
-                              color: _muted),
-                        )
-                      : Icon(_listingIcon(listing.title, p.category),
-                          size: 20, color: _muted),
+                              color: _muted,
+                            ),
+                          )
+                        : Icon(
+                            _listingIcon(listing.title, p.category),
+                            size: 20,
+                            color: _muted,
+                          ),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(listing.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 11.5,
-                              height: 1.2,
-                              fontWeight: FontWeight.w800,
-                              color: _text)),
+                      Text(
+                        listing.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                          color: _text,
+                        ),
+                      ),
                       const SizedBox(height: 3),
-                      Text(_usd(listing.price),
-                          style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: _green)),
+                      Text(
+                        _usd(listing.price),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: _green,
+                        ),
+                      ),
                       if (listing.completedJobCount > 0)
-                        Row(children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                                color: _green, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
+                        Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: _green,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
                                 '${listing.completedJobCount} ${AppStrings.t('doneWord')}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 9.5, color: _muted)),
-                          ),
-                        ]),
-                    ]),
-              ),
-            ]),
+                                style: TextStyle(fontSize: 9.5, color: _muted),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             for (final feature in listing.features.take(4))
               Padding(
@@ -1731,13 +1957,17 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                     const Padding(
                       padding: EdgeInsets.only(top: 4, right: 5),
                       child: CircleAvatar(
-                          radius: 2.2, backgroundColor: AppColors.primaryBlue),
+                        radius: 2.2,
+                        backgroundColor: AppColors.primaryBlue,
+                      ),
                     ),
                     Expanded(
-                      child: Text(feature,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 9.5, color: _muted)),
+                      child: Text(
+                        feature,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 9.5, color: _muted),
+                      ),
                     ),
                   ],
                 ),
@@ -1754,13 +1984,18 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                     backgroundColor: selected ? _green : AppColors.primaryBlue,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     textStyle: const TextStyle(
-                        fontSize: 10.5, fontWeight: FontWeight.w700),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
-                  child: Text(selected
-                      ? '✓ ${AppStrings.t('selectedWord')}'
-                      : '+ ${AppStrings.t('bookingWord')}'),
+                  child: Text(
+                    selected
+                        ? '✓ ${AppStrings.t('selectedWord')}'
+                        : '+ ${AppStrings.t('bookingWord')}',
+                  ),
                 ),
               ),
             ),
@@ -1793,9 +2028,10 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 ? AppStrings.t('personalizedService')
                 : '${AppStrings.t('startingAt')} \$${_startingPrice!.toStringAsFixed(_startingPrice == _startingPrice!.roundToDouble() ? 0 : 2)}',
             style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primaryBlue),
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primaryBlue,
+            ),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -1810,7 +2046,8 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -1844,9 +2081,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       // fall back to the illustrative sample reviews.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ..._reviews.map(_reviewCard),
-        ],
+        children: [..._reviews.map(_reviewCard)],
       );
     }
     if (_loadingReviews) {
@@ -1859,16 +2094,16 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 32),
         child: Center(
-          child: Text(AppStrings.t('noReviewsYet'),
-              style: TextStyle(color: _muted)),
+          child: Text(
+            AppStrings.t('noReviewsYet'),
+            style: TextStyle(color: _muted),
+          ),
         ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ..._realReviews.map(_realReviewCard),
-      ],
+      children: [..._realReviews.map(_realReviewCard)],
     );
   }
 
@@ -1890,26 +2125,37 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               CircleAvatar(
                 radius: 18,
                 backgroundColor: _alt,
-                child: const Icon(Icons.person,
-                    size: 20, color: AppColors.primaryBlue),
+                child: const Icon(
+                  Icons.person,
+                  size: 20,
+                  color: AppColors.primaryBlue,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(r.customerName ?? AppStrings.t('camfixUser'),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 14)),
+                child: Text(
+                  r.customerName ?? AppStrings.t('camfixUser'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
               ),
               if (r.createdAt != null)
-                Text(_dateLabel(r.createdAt!),
-                    style: TextStyle(fontSize: 11.5, color: _muted)),
+                Text(
+                  _dateLabel(r.createdAt!),
+                  style: TextStyle(fontSize: 11.5, color: _muted),
+                ),
             ],
           ),
           const SizedBox(height: 8),
           _starRow(r.rating.toDouble(), size: 14),
           if ((r.comment ?? '').isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text(r.comment!,
-                style: TextStyle(fontSize: 13, color: _text, height: 1.4)),
+            Text(
+              r.comment!,
+              style: TextStyle(fontSize: 13, color: _text, height: 1.4),
+            ),
           ],
         ],
       ),
@@ -1952,20 +2198,29 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               CircleAvatar(
                 radius: 18,
                 backgroundColor: _alt,
-                child: const Icon(Icons.person,
-                    size: 20, color: AppColors.primaryBlue),
+                child: const Icon(
+                  Icons.person,
+                  size: 20,
+                  color: AppColors.primaryBlue,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(r.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14)),
+                    Text(
+                      r.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text('${r.reviewsCount} ${AppStrings.t('reviewsSuffix')}',
-                        style: TextStyle(fontSize: 11.5, color: _muted)),
+                    Text(
+                      '${r.reviewsCount} ${AppStrings.t('reviewsSuffix')}',
+                      style: TextStyle(fontSize: 11.5, color: _muted),
+                    ),
                   ],
                 ),
               ),
@@ -1984,11 +2239,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
             children: [
               _starRow(r.rating, size: 14),
               const SizedBox(width: 8),
-              Container(
-                width: 1,
-                height: 12,
-                color: _line,
-              ),
+              Container(width: 1, height: 12, color: _line),
               const SizedBox(width: 8),
               Text(r.date, style: TextStyle(fontSize: 11.5, color: _muted)),
             ],
@@ -2001,34 +2252,47 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
                 height: 150,
                 width: double.infinity,
                 color: _placeholderGrey,
-                child: Icon(Icons.image_outlined,
-                    size: 48, color: _muted.withValues(alpha: 0.5)),
+                child: Icon(
+                  Icons.image_outlined,
+                  size: 48,
+                  color: _muted.withValues(alpha: 0.5),
+                ),
               ),
             ),
             const SizedBox(height: 10),
           ],
-          Text(r.text,
-              style: TextStyle(fontSize: 13, color: _text, height: 1.4)),
+          Text(
+            r.text,
+            style: TextStyle(fontSize: 13, color: _text, height: 1.4),
+          ),
           const SizedBox(height: 6),
           InkWell(
             onTap: () => _snack(AppStrings.t('translatingReview')),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.translate,
-                    size: 13, color: AppColors.primaryBlue),
+                const Icon(
+                  Icons.translate,
+                  size: 13,
+                  color: AppColors.primaryBlue,
+                ),
                 const SizedBox(width: 4),
-                Text(AppStrings.t('seeTranslation'),
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryBlue)),
+                Text(
+                  AppStrings.t('seeTranslation'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 8),
-          Text('${AppStrings.t('orderedPrefix')}${r.orderedService}',
-              style: TextStyle(fontSize: 11.5, color: _muted)),
+          Text(
+            '${AppStrings.t('orderedPrefix')}${r.orderedService}',
+            style: TextStyle(fontSize: 11.5, color: _muted),
+          ),
           const SizedBox(height: 10),
           InkWell(
             onTap: () => _snack(AppStrings.t('reviewLiked')),
@@ -2037,11 +2301,14 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               children: [
                 Icon(Icons.thumb_up_alt_outlined, size: 15, color: _muted),
                 const SizedBox(width: 6),
-                Text(AppStrings.t('like'),
-                    style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: _muted)),
+                Text(
+                  AppStrings.t('like'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: _muted,
+                  ),
+                ),
               ],
             ),
           ),
@@ -2069,21 +2336,32 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
               CircleAvatar(
                 radius: 12,
                 backgroundColor: _surface,
-                child: const Icon(Icons.person,
-                    size: 14, color: AppColors.primaryBlue),
+                child: const Icon(
+                  Icons.person,
+                  size: 14,
+                  color: AppColors.primaryBlue,
+                ),
               ),
               const SizedBox(width: 8),
-              Text(reply.name,
-                  style: const TextStyle(
-                      fontSize: 12.5, fontWeight: FontWeight.w700)),
+              Text(
+                reply.name,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(width: 6),
-              Text('· ${reply.date}',
-                  style: TextStyle(fontSize: 11, color: _muted)),
+              Text(
+                '· ${reply.date}',
+                style: TextStyle(fontSize: 11, color: _muted),
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(reply.text,
-              style: TextStyle(fontSize: 12, color: _muted, height: 1.4)),
+          Text(
+            reply.text,
+            style: TextStyle(fontSize: 12, color: _muted, height: 1.4),
+          ),
         ],
       ),
     );
@@ -2092,15 +2370,14 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
   // --- Shared bits ------------------------------------------------------------
 
   Widget _sectionTitle(String text) => Text(
-        text,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-      );
+    text,
+    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+  );
 
   Widget _subLabel(String text) => Text(
-        text,
-        style:
-            TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _text),
-      );
+    text,
+    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _text),
+  );
 
   Widget _starRow(double rating, {required double size}) {
     return Row(

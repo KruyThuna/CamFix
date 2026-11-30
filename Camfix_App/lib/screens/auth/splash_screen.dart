@@ -87,11 +87,11 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFEDEDF2),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Center: The pure standalone Mascot Logo from Figma "Page 2 - Splash"
+          // Center: The pure standalone Mascot Logo from Figma splash design
           Center(child: AnimatedCamFixLogo(size: widget.logoSize)),
 
           // Network retry overlay only if completely offline

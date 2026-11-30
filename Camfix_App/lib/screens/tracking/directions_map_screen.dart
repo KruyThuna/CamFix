@@ -160,7 +160,7 @@ class _DirectionsMapScreenState extends State<DirectionsMapScreen> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.camfix_app',
+                userAgentPackageName: 'com.cam.camfix_app',
                 maxZoom: 19,
               ),
               if (_route.length >= 2)

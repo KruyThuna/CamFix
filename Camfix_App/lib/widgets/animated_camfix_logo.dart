@@ -10,8 +10,8 @@ class AnimatedCamFixLogo extends StatefulWidget {
 
   final double size;
 
-  /// Pure white background.
-  static const backgroundColor = Color(0xFFFFFFFF);
+  /// Soft light background matching Figma splash screen.
+  static const backgroundColor = Color(0xFFEDEDF2);
 
   @override
   State<AnimatedCamFixLogo> createState() => _AnimatedCamFixLogoState();

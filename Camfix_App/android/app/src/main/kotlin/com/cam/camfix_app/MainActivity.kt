@@ -1,4 +1,4 @@
-package com.example.camfix_app
+package com.cam.camfix_app
 
 import io.flutter.embedding.android.FlutterActivity
 

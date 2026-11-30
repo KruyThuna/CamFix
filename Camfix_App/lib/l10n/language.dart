@@ -32,9 +32,17 @@ class Language {
     // =========================================================================
     // 1. AUTH / LOGIN & AUTHORIZED
     // =========================================================================
+    'splashSubtitle': {
+      AppLang.en: 'On-Demand Home Services & Repairs',
+      AppLang.km: 'សេវាកម្មជួសជុលតាមផ្ទះគ្រប់ពេលវេលា',
+    },
+    'emailOrPhone': {
+      AppLang.en: 'Email or mobile number',
+      AppLang.km: 'អ៊ីមែល ឬ លេខទូរស័ព្ទ',
+    },
     'errEnterEmailAndPassword': {
-      AppLang.en: 'Enter your email and password',
-      AppLang.km: 'បញ្ចូលអ៊ីមែល និងពាក្យសម្ងាត់របស់អ្នក',
+      AppLang.en: 'Enter your email/phone and password',
+      AppLang.km: 'បញ្ចូលអ៊ីមែល/ទូរស័ព្ទ និងពាក្យសម្ងាត់របស់អ្នក',
     },
     'errEnterValidEmail': {
       AppLang.en: 'Enter a valid email',
@@ -598,6 +606,29 @@ class Language {
       AppLang.en: 'Your review',
       AppLang.km: 'ការវាយតម្លៃរបស់អ្នក',
     },
+    'rateSpeedTitle': {
+      AppLang.en: 'How would you rate the speed of service?',
+      AppLang.km: 'តើអ្នកវាយតម្លៃល្បឿនសេវាកម្មយ៉ាងណាដែរ?',
+    },
+    'speedExcellent': {AppLang.en: 'Excellent', AppLang.km: 'ល្អឥតខ្ចោះ'},
+    'speedGood': {AppLang.en: 'Good', AppLang.km: 'ល្អ'},
+    'speedAverage': {AppLang.en: 'Average', AppLang.km: 'មធ្យម'},
+    'speedPoor': {AppLang.en: 'Poor', AppLang.km: 'ខ្សោយ'},
+    'teamHelpfulTitle': {
+      AppLang.en: 'Was our team helpful?',
+      AppLang.km: 'តើក្រុមការងារយើងបានជួយច្រើនទេ?',
+    },
+    'helpfulVery': {
+      AppLang.en: 'Very Helpful',
+      AppLang.km: 'មានប្រយោជន៍ខ្លាំងណាស់',
+    },
+    'helpfulSomewhat': {AppLang.en: 'Somewhat', AppLang.km: 'មធ្យម / ល្មមៗ'},
+    'helpfulNotReally': {
+      AppLang.en: 'Not Really',
+      AppLang.km: 'មិនសូវមានប្រយោជន៍ទេ',
+    },
+    'postAction': {AppLang.en: 'Post', AppLang.km: 'បង្ហោះ'},
+    'uploadPhoto': {AppLang.en: 'Upload', AppLang.km: 'បញ្ចូលរូប'},
     'favorites': {AppLang.en: 'Favorites', AppLang.km: 'ចំណូលចិត្ត'},
     'favoritesEmpty': {
       AppLang.en: 'No saved technicians yet',
@@ -1994,7 +2025,10 @@ class Language {
       AppLang.en: 'Choose from gallery',
       AppLang.km: 'ជ្រើសរើសពីវិចិត្រសាល',
     },
-    'photoAttached': {AppLang.en: 'Photo attached', AppLang.km: 'បានភ្ជាប់រូបភាព'},
+    'photoAttached': {
+      AppLang.en: 'Photo attached',
+      AppLang.km: 'បានភ្ជាប់រូបភាព',
+    },
 
     'takePhoto': {AppLang.en: 'Take photo', AppLang.km: 'ថតរូប'},
     'chooseFromGallery': {

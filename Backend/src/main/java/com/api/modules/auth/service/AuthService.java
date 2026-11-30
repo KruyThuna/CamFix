@@ -10,6 +10,10 @@ import com.api.modules.auth.dto.EmailVerifyRequest;
 import com.api.modules.auth.dto.FirebaseLoginRequest;
 import com.api.modules.auth.dto.GoogleLoginRequest;
 import com.api.modules.auth.dto.LoginRequest;
+import com.api.modules.auth.dto.OtpResponse;
+import com.api.modules.auth.dto.SendOtpRequest;
+import com.api.modules.auth.dto.VerifyOtpRequest;
+import com.api.modules.auth.dto.ResendOtpRequest;
 import com.api.modules.auth.dto.PhoneOtpRequest;
 import com.api.modules.auth.dto.PhoneVerifyRequest;
 import com.api.modules.auth.dto.RegisterRequest;
@@ -48,6 +52,13 @@ public interface AuthService {
 
     /** Verify an email OTP; create the user on first sign-in. */
     AuthResponse verifyEmailOtp(EmailVerifyRequest request);
+
+    /** Production 6-digit OTP email endpoints */
+    OtpResponse sendOtp(SendOtpRequest request);
+
+    OtpResponse verifyOtp(VerifyOtpRequest request);
+
+    OtpResponse resendOtp(ResendOtpRequest request);
 
     /** Set a new password for the bearer token's user - used to finish the
      *  "forgot password" flow (which authenticates via email OTP first) and

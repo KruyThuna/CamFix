@@ -3,6 +3,9 @@
 *.env
 *.pem
 *.json.key
+local.properties
+**/local.properties
+remote_config.json
 
 # Cloudflare & runtime logs
 .runtime/

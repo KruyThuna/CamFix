@@ -1,5 +1,7 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import '../firebase_options.dart';
 import 'app_settings.dart';
 import 'services/profile_image.dart';
 import 'screens/get_started_banner_screen.dart';
@@ -15,12 +17,28 @@ import 'screens/phone_login_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/service_listings_screen.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+
 import 'screens/splash_screen.dart';
 import 'screens/job_chat_screen.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    if (kDebugMode) {
+      await FirebaseAuth.instance.setSettings(
+        appVerificationDisabledForTesting: true,
+      );
+    }
+  } catch (e) {
+    debugPrint('Firebase init error: $e');
+  }
   await AppSettings.instance.load(); // restore the saved language first
   await ProfileImage.instance.load(); // restore the saved profile photo
   runApp(const CamFixTechApp());

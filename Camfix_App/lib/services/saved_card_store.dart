@@ -58,4 +58,15 @@ class SavedCardStore extends ChangeNotifier {
       await prefs.setString(_kExpiry, card.expiry);
     } catch (_) {/* keep it in memory even if the write fails */}
   }
+
+  Future<void> clear() async {
+    _card = null;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kHolder);
+      await prefs.remove(_kLast4);
+      await prefs.remove(_kExpiry);
+    } catch (_) {/* keep it cleared in memory even if the write fails */}
+  }
 }

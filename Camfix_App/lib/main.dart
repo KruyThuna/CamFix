@@ -46,6 +46,7 @@ import 'features/posts/screens/post_feed_screen.dart';
 import 'technician/main.dart' show TechnicianPortal;
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'firebase_options.dart';
 
@@ -55,6 +56,11 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    if (kDebugMode) {
+      await FirebaseAuth.instance.setSettings(
+        appVerificationDisabledForTesting: true,
+      );
+    }
   } catch (e) {
     debugPrint('Firebase init error: $e');
   }

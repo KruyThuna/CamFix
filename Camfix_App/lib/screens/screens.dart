@@ -48,6 +48,11 @@ export 'profile/profile_screen.dart';
 export 'profile/edit_profile_screen.dart';
 export 'profile/favorites_screen.dart';
 export 'profile/preference_screen.dart';
+
+// Posts & Community
+export '../features/posts/screens/post_feed_screen.dart';
+export '../features/posts/screens/create_post_screen.dart';
+export '../features/posts/screens/post_detail_screen.dart';
 export 'profile/privacy_policy_screen.dart';
 export 'profile/help_support_screen.dart';
 export 'profile/language_screen.dart';

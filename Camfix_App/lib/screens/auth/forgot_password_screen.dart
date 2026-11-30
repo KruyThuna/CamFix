@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../../l10n/language.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_api.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_text_field.dart';
-import '../../widgets/otp_sent_dialog.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -40,14 +40,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       final otp = await AuthApi.instance.requestEmailOtp(email);
       if (!mounted) return;
-      await showOtpSentDialog(context,
-          to: email, viaSms: false, devCode: otp.devCode);
-      if (!mounted) return;
-      Navigator.of(context).pushNamed('/verify-email', arguments: {
-        'email': email,
-        'mode': 'reset',
-        'devCode': otp.devCode,
-      });
+      Navigator.of(context).pushNamed(
+        '/verify-email',
+        arguments: {'email': email, 'mode': 'reset', 'devCode': otp.devCode},
+      );
     } on ApiException catch (e) {
       _snack(e.message);
     } finally {
@@ -68,7 +64,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: CircleBackButton(
-                    onPressed: () => Navigator.of(context).pop()),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
               ),
               const SizedBox(height: 28),
               Text(AppStrings.t('forgotWord'), style: AppText.h1),
@@ -84,8 +81,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 24),
               PrimaryButton(
-                label:
-                    _sending ? AppStrings.t('sending') : AppStrings.t('send'),
+                label: _sending
+                    ? AppStrings.t('sending')
+                    : AppStrings.t('send'),
                 onPressed: _sending ? null : _send,
               ),
             ],

@@ -299,7 +299,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     children: [
       TileLayer(
         urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        userAgentPackageName: 'com.example.camfix_app',
+        userAgentPackageName: 'com.cam.camfix_app',
         maxNativeZoom: 19,
         maxZoom: 20,
       ),

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/language.dart';
 import '../services/current_technician.dart';
 import '../services/token_store.dart';
-import '../theme/app_theme.dart';
+import '../../widgets/animated_camfix_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -43,45 +42,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.blueGradient),
-        alignment: Alignment.center,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.handyman_rounded,
-              size: 68,
-              color: Colors.white,
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'CAM FIX',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.5,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              AppStrings.t('splashSubtitle'),
-              style: const TextStyle(color: Colors.white70, fontSize: 15),
-            ),
-            const SizedBox(height: 28),
-            const SizedBox(
-              height: 22,
-              width: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return const Scaffold(
+      backgroundColor: Color(0xFFEDEDF2),
+      body: Center(child: AnimatedCamFixLogo(size: 180)),
     );
   }
 }

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../l10n/language.dart';
 import '../../services/api_client.dart';
 import '../../services/api_config.dart';
 import '../../services/auth_api.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_buttons.dart';
-import '../../widgets/otp_sent_dialog.dart';
+import 'login_success_screen.dart';
 
 class PhoneLoginScreen extends StatefulWidget {
   const PhoneLoginScreen({super.key});
@@ -109,11 +111,17 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                   onPressed: () => controller.text = ApiConfig.domainUrl,
                 ),
                 ActionChip(
-                  label: const Text('Live Tunnel', style: TextStyle(fontSize: 11)),
+                  label: const Text(
+                    'Live Tunnel',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   onPressed: () => controller.text = ApiConfig.liveTunnelUrl,
                 ),
                 ActionChip(
-                  label: const Text('Emulator (10.0.2.2)', style: TextStyle(fontSize: 11)),
+                  label: const Text(
+                    'Emulator (10.0.2.2)',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   onPressed: () => controller.text = 'http://10.0.2.2:8081',
                 ),
               ],
@@ -155,19 +163,24 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
     setState(() => _sending = true);
 
     try {
+      if (kDebugMode) {
+        await FirebaseAuth.instance.setSettings(
+          appVerificationDisabledForTesting: true,
+        );
+      }
       await FirebaseAuth.instance.verifyPhoneNumber(
         phoneNumber: _e164,
         timeout: const Duration(seconds: 60),
         verificationCompleted: (PhoneAuthCredential credential) async {
           try {
-            final userCred =
-                await FirebaseAuth.instance.signInWithCredential(credential);
+            final userCred = await FirebaseAuth.instance.signInWithCredential(
+              credential,
+            );
             final idToken = await userCred.user?.getIdToken();
             if (idToken != null) {
               await AuthApi.instance.loginWithFirebasePhone(idToken);
               if (mounted) {
-                Navigator.of(context)
-                    .pushNamedAndRemoveUntil('/home', (r) => false);
+                goToDashboardAfterLogin(context);
               }
             }
           } catch (_) {}
@@ -182,11 +195,14 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
         codeSent: (String verificationId, int? resendToken) {
           if (!mounted) return;
           setState(() => _sending = false);
-          Navigator.of(context).pushNamed('/verify-code', arguments: {
-            'phone': _e164,
-            'verificationId': verificationId,
-            'resendToken': resendToken,
-          });
+          Navigator.of(context).pushNamed(
+            '/verify-code',
+            arguments: {
+              'phone': _e164,
+              'verificationId': verificationId,
+              'resendToken': resendToken,
+            },
+          );
         },
         codeAutoRetrievalTimeout: (String verificationId) {},
       );
@@ -200,13 +216,10 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
       final res = await AuthApi.instance.requestPhoneOtp(_e164);
       if (!mounted) return;
       setState(() => _sending = false);
-      await showOtpSentDialog(context,
-          to: _e164, viaSms: true, devCode: res.devCode);
-      if (!mounted) return;
-      Navigator.of(context).pushNamed('/verify-code', arguments: {
-        'phone': _e164,
-        'devCode': res.devCode,
-      });
+      Navigator.of(context).pushNamed(
+        '/verify-code',
+        arguments: {'phone': _e164, 'devCode': res.devCode},
+      );
     } on ApiException catch (e) {
       if (mounted) {
         setState(() => _sending = false);
@@ -233,7 +246,8 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: CircleBackButton(
-                    onPressed: () => Navigator.of(context).pop()),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
               ),
               const SizedBox(height: 28),
               Text(AppStrings.t('enterWord'), style: AppText.h1),
@@ -251,12 +265,18 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                   children: [
                     const Text('🇰🇭', style: TextStyle(fontSize: 20)),
                     const SizedBox(width: 6),
-                    const Text(_dialCode,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textDark)),
-                    const Icon(Icons.keyboard_arrow_down,
-                        color: AppColors.hintGrey, size: 18),
+                    const Text(
+                      _dialCode,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.keyboard_arrow_down,
+                      color: AppColors.hintGrey,
+                      size: 18,
+                    ),
                     Container(
                       height: 24,
                       width: 1,
@@ -269,19 +289,25 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                         keyboardType: TextInputType.phone,
                         onSubmitted: (_) => _sending ? null : _sendOtp(),
                         style: const TextStyle(
-                            color: AppColors.textDark, fontSize: 16),
+                          color: AppColors.textDark,
+                          fontSize: 16,
+                        ),
                         decoration: InputDecoration(
                           hintText: AppStrings.t('phoneNumberHint'),
                           hintStyle: const TextStyle(color: AppColors.hintGrey),
                           border: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 18),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 18,
+                          ),
                         ),
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close,
-                          color: AppColors.hintGrey, size: 18),
+                      icon: const Icon(
+                        Icons.close,
+                        color: AppColors.hintGrey,
+                        size: 18,
+                      ),
                       onPressed: () => _phone.clear(),
                     ),
                   ],

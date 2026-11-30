@@ -1,9 +1,4 @@
 package com.api.modules.review.entity;
-
-
-
-
-
 import com.api.modules.booking.entity.Job;
 import com.api.modules.technician.entity.Technician;
 import com.api.modules.review.service.ReviewService;

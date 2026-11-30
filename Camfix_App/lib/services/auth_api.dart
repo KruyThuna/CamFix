@@ -1,8 +1,16 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart' hide UserInfo;
+
 import '../models/user_info.dart';
 import 'api_client.dart';
+import 'bookings_store.dart';
 import 'current_user.dart';
+import 'favorites_api.dart';
+import 'notifications_store.dart';
+import 'profile_image.dart';
+import 'saved_card_store.dart';
+import 'search_history_store.dart';
 import 'token_store.dart';
 
 /// Result of requesting a phone OTP. [devCode] is only populated while the
@@ -73,11 +81,34 @@ class AuthApi {
   Future<String> _storeToken(Map<String, dynamic> json) async {
     final token = (json['token'] ?? '').toString();
     if (token.isEmpty) throw ApiException(500, 'No token in response');
+    FavoritesApi.instance.clear();
+    BookingsStore.instance.clear();
+    NotificationsStore.instance.clear();
     await TokenStore.instance.save(token);
     // Pull the freshly-signed-in user's profile (fire and forget).
     unawaited(CurrentUser.instance.refresh());
     return token;
   }
+
+  /// Clears all cached user session data and local history (search history,
+  /// remembered emails, saved card, profile image, bookings, favorites,
+  /// notifications) when no user is signed in or when signing out.
+  Future<void> clearUserHistory() async {
+    await TokenStore.instance.clear(clearEmails: true);
+    CurrentUser.instance.clear();
+    FavoritesApi.instance.clear();
+    BookingsStore.instance.clear();
+    NotificationsStore.instance.clear();
+    await SearchHistoryStore.instance.clear();
+    await SavedCardStore.instance.clear();
+    await ProfileImage.instance.clear();
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
+  }
+
+  /// Signs out the current user and wipes all local user history.
+  Future<void> signOut() => clearUserHistory();
 
   /// `GET /api/auth/me` — the signed-in user's profile.
   Future<UserInfo> me() async {
@@ -110,6 +141,32 @@ class AuthApi {
   /// `POST /api/auth/email/request-otp` — sends a code by email to [email].
   Future<OtpRequestResult> requestEmailOtp(String email) =>
       _requestOtp('/api/auth/email/request-otp', {'email': email});
+
+  /// `POST /api/auth/send-otp` — production 6-digit email OTP.
+  Future<Map<String, dynamic>> sendOtp(String email, {String? purpose}) async {
+    return _client.postJson('/api/auth/send-otp', {
+      'email': email,
+      if (purpose != null) 'purpose': purpose,
+    });
+  }
+
+  /// `POST /api/auth/verify-otp` — production 6-digit email OTP verification.
+  Future<String> verifyOtp(String email, String otp, {String? purpose}) async {
+    final json = await _client.postJson('/api/auth/verify-otp', {
+      'email': email,
+      'otp': otp,
+      if (purpose != null) 'purpose': purpose,
+    });
+    return _storeToken(json);
+  }
+
+  /// `POST /api/auth/resend-otp` — resend 6-digit email OTP with cooldown.
+  Future<Map<String, dynamic>> resendOtp(String email, {String? purpose}) async {
+    return _client.postJson('/api/auth/resend-otp', {
+      'email': email,
+      if (purpose != null) 'purpose': purpose,
+    });
+  }
 
   /// `POST /api/auth/email/verify-otp` — verifies [code]; on success stores the
   /// JWT and returns it. First verification for an address also creates the user.

@@ -51,9 +51,12 @@ class TokenStore {
 
   Future<bool> hasToken() async => (await read())?.isNotEmpty ?? false;
 
-  Future<void> clear() async {
+  Future<void> clear({bool clearEmails = false}) async {
     _cached = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);
+    if (clearEmails) {
+      await prefs.remove(_emailsKey);
+    }
   }
 }

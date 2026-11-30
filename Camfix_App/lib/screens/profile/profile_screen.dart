@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import '../../app_settings.dart';
 import '../../l10n/language.dart';
 import '../../models/user_info.dart';
+import '../../services/auth_api.dart';
 import '../../services/bookings_api.dart';
 import '../../services/bookings_store.dart';
 import '../../services/current_user.dart';
 import '../../services/favorites_api.dart';
 import '../../services/notifications_store.dart';
 import '../../services/saved_card_store.dart';
-import '../../services/token_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/user_avatar.dart';
 import '../payment/payment_wallet_screen.dart';
@@ -150,11 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (confirmed != true) return;
 
-    await TokenStore.instance.clear();
-    CurrentUser.instance.clear();
-    FavoritesApi.instance.clear();
-    BookingsStore.instance.clear();
-    NotificationsStore.instance.clear();
+    await AuthApi.instance.signOut();
     if (mounted) {
       Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
     }

@@ -2,8 +2,6 @@ package com.api.modules.auth.controller;
 
 
 
-import com.api.modules.user.service.UserManagementService;
-import com.api.modules.user.entity.Users;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
@@ -17,6 +15,10 @@ import com.api.modules.auth.service.AuthService;
 import com.api.modules.auth.dto.AuthResponse;
 import com.api.modules.auth.dto.EmailOtpRequest;
 import com.api.modules.auth.dto.EmailVerifyRequest;
+import com.api.modules.auth.dto.OtpResponse;
+import com.api.modules.auth.dto.SendOtpRequest;
+import com.api.modules.auth.dto.VerifyOtpRequest;
+import com.api.modules.auth.dto.ResendOtpRequest;
 import com.api.modules.auth.dto.FirebaseLoginRequest;
 import com.api.modules.auth.dto.GoogleLoginRequest;
 import com.api.modules.auth.dto.LoginRequest;
@@ -89,6 +91,23 @@ public class AuthController {
     public ResponseEntity<AuthResponse> verifyEmailOtp(
             @RequestBody EmailVerifyRequest request) {
         return ResponseEntity.ok(authService.verifyEmailOtp(request));
+    }
+
+    // --- Production 6-Digit Email OTP Endpoints -------------------------------
+
+    @PostMapping("/send-otp")
+    public ResponseEntity<OtpResponse> sendOtp(@RequestBody SendOtpRequest request) {
+        return ResponseEntity.ok(authService.sendOtp(request));
+    }
+
+    @PostMapping("/verify-otp")
+    public ResponseEntity<OtpResponse> verifyOtp(@RequestBody VerifyOtpRequest request) {
+        return ResponseEntity.ok(authService.verifyOtp(request));
+    }
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<OtpResponse> resendOtp(@RequestBody ResendOtpRequest request) {
+        return ResponseEntity.ok(authService.resendOtp(request));
     }
 
     // --- Current user -------------------------------------------------------

@@ -1222,7 +1222,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -1892,7 +1895,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildPopularServicesRow() {
     return SizedBox(
-      height: 206,
+      height: 220,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.zero,

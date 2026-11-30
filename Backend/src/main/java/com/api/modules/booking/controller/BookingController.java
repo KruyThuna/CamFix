@@ -3,9 +3,6 @@ package com.api.modules.booking.controller;
 
 
 
-import com.api.modules.technician.entity.Technician;
-import com.api.modules.review.entity.Review;
-import com.api.modules.payment.entity.Payment;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;

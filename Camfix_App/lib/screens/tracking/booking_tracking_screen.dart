@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -62,6 +64,9 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
   int _pendingStars = 0;
   bool _submittingReview = false;
   final _reviewComment = TextEditingController();
+  final List<XFile> _reviewPhotos = [];
+  String? _selectedSpeed;
+  String? _selectedHelpful;
 
   bool? _isFavoriteTechnician;
   bool _favoriteBusy = false;
@@ -343,10 +348,19 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
     setState(() => _submittingReview = true);
     try {
       final comment = _reviewComment.text.trim();
+      final details = <String>[];
+      if (comment.isNotEmpty) details.add(comment);
+      if (_selectedSpeed != null) {
+        details.add('Speed: ${_speedLabel(_selectedSpeed!)}');
+      }
+      if (_selectedHelpful != null) {
+        details.add('Helpful: ${_helpfulLabel(_selectedHelpful!)}');
+      }
+      final fullComment = details.isEmpty ? null : details.join('\n');
       final review = await BookingsApi.instance.submitReview(
         _id!,
         rating: _pendingStars,
-        comment: comment.isEmpty ? null : comment,
+        comment: fullComment,
       );
       if (mounted) {
         setState(() => _review = review);
@@ -362,6 +376,73 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
     } finally {
       if (mounted) setState(() => _submittingReview = false);
     }
+  }
+
+  String _speedLabel(String key) => switch (key) {
+    'EXCELLENT' => AppStrings.t('speedExcellent'),
+    'GOOD' => AppStrings.t('speedGood'),
+    'AVERAGE' => AppStrings.t('speedAverage'),
+    'POOR' => AppStrings.t('speedPoor'),
+    _ => key,
+  };
+
+  String _helpfulLabel(String key) => switch (key) {
+    'VERY_HELPFUL' => AppStrings.t('helpfulVery'),
+    'SOMEWHAT' => AppStrings.t('helpfulSomewhat'),
+    'NOT_REALLY' => AppStrings.t('helpfulNotReally'),
+    _ => key,
+  };
+
+  Future<void> _pickReviewPhoto() async {
+    final picker = ImagePicker();
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_camera_rounded,
+                  color: Color(0xFF00875A),
+                ),
+                title: Text(AppStrings.t('takePhoto')),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  final photo = await picker.pickImage(
+                    source: ImageSource.camera,
+                  );
+                  if (photo != null && mounted) {
+                    setState(() => _reviewPhotos.add(photo));
+                  }
+                },
+              ),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library_rounded,
+                  color: Color(0xFF00875A),
+                ),
+                title: Text(AppStrings.t('chooseFromGallery')),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  final photo = await picker.pickImage(
+                    source: ImageSource.gallery,
+                  );
+                  if (photo != null && mounted) {
+                    setState(() => _reviewPhotos.add(photo));
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _loadQuotes() async {
@@ -823,6 +904,25 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
       'COMPLETED',
     }.contains(s);
     final hasAccepted = _quotes.any((q) => q.isAccepted);
+    if (s == 'COMPLETED') {
+      return [
+        if (!b.isSelfDrop) ...[const SizedBox(height: 10), _arrivedStrip(p)],
+        if (b.technicianName != null) ...[
+          const SizedBox(height: 12),
+          _reviewCard(p, b),
+        ],
+        const SizedBox(height: 12),
+        _serviceSummary(p, b),
+        if (b.technicianName != null) ...[
+          const SizedBox(height: 12),
+          _techCard(p, b),
+        ],
+        if (hasAccepted) ...[
+          const SizedBox(height: 12),
+          _paymentBreakdown(p, b),
+        ],
+      ];
+    }
     return [
       if (arrivedOrLater && !b.isSelfDrop) ...[
         const SizedBox(height: 10),
@@ -847,15 +947,11 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
         const SizedBox(height: 8),
         _quotesCard(p, b),
       ],
-      if (s == 'IN_PROGRESS' || s == 'COMPLETED' || s == 'CANCELLED') ...[
+      if (s == 'IN_PROGRESS' || s == 'CANCELLED') ...[
         const SizedBox(height: 12),
         _serviceSummary(p, b),
       ],
       if (hasAccepted) ...[const SizedBox(height: 12), _paymentBreakdown(p, b)],
-      if (s == 'COMPLETED' && b.technicianName != null) ...[
-        const SizedBox(height: 12),
-        _reviewCard(p, b),
-      ],
     ];
   }
 
@@ -1479,17 +1575,44 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppStrings.t('serviceProgress'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: p.textPrimary,
-            ),
-          ),
-          Text(
-            AppStrings.t('serviceProgressSub'),
-            style: TextStyle(fontSize: 11, color: p.textSecondary),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.t('serviceProgress'),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      AppStrings.t('serviceProgressSub'),
+                      style: TextStyle(fontSize: 11, color: p.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0F4F8),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  'STANDARD SLA',
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF4A5568),
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           for (var i = 0; i < 7; i++)
@@ -1735,7 +1858,7 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
     children: [
       TileLayer(
         urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        userAgentPackageName: 'com.example.camfix_app',
+        userAgentPackageName: 'com.cam.camfix_app',
       ),
       if (_osrm != null)
         PolylineLayer(
@@ -2274,85 +2397,461 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
     final r = _review;
     if (r != null) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: p.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: p.border),
+          boxShadow: [
+            BoxShadow(
+              color: p.shadow,
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              AppStrings.t('yourReviewLabel'),
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: p.textPrimary,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppStrings.t('yourReviewLabel'),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F8F1),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    '✓ Posted',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1E9E52),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             _starPicker(r.rating, readOnly: true),
             if ((r.comment ?? '').isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                r.comment!,
-                style: TextStyle(color: p.textSecondary, fontSize: 13),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: p.surfaceAlt,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: p.border),
+                ),
+                child: Text(
+                  r.comment!,
+                  style: TextStyle(
+                    color: p.textPrimary,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+            if (_reviewPhotos.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final photo in _reviewPhotos) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.file(
+                            File(photo.path),
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
           ],
         ),
       );
     }
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: p.border),
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 1. Rating & Feedback Box Card
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.border),
+            boxShadow: [
+              BoxShadow(
+                color: p.shadow,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              _starPicker(_pendingStars, readOnly: false),
+              const SizedBox(height: 14),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFD0D5DD)),
+                ),
+                padding: const EdgeInsets.all(12),
+                child: TextField(
+                  controller: _reviewComment,
+                  maxLines: 4,
+                  style: TextStyle(fontSize: 13.5, color: p.textPrimary),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    hintText: '"Technician arrived on time and was very professional. My AC is cooling like new now... Highly recommend for BKK1 residents!"',
+                    hintStyle: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: p.textSecondary.withValues(alpha: 0.65),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 2. Photo Upload Section
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            children: [
+              InkWell(
+                onTap: _pickReviewPhoto,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9FAFB),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFD0D5DD),
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.photo_camera_outlined,
+                        size: 26,
+                        color: Color(0xFF667085),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        AppStrings.t('uploadPhoto'),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF667085),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              for (var i = 0; i < _reviewPhotos.length; i++) ...[
+                const SizedBox(width: 10),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.file(
+                        File(_reviewPhotos[i].path),
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: InkWell(
+                        onTap: () => setState(() => _reviewPhotos.removeAt(i)),
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                            color: Colors.black54,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            size: 13,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 3. How would you rate the speed of service?
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.border),
+            boxShadow: [
+              BoxShadow(
+                color: p.shadow,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.t('rateSpeedTitle'),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: p.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _speedChip(
+                      'EXCELLENT',
+                      AppStrings.t('speedExcellent'),
+                      p,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _speedChip('GOOD', AppStrings.t('speedGood'), p),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _speedChip(
+                      'AVERAGE',
+                      AppStrings.t('speedAverage'),
+                      p,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _speedChip('POOR', AppStrings.t('speedPoor'), p),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 4. Was our team helpful?
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.border),
+            boxShadow: [
+              BoxShadow(
+                color: p.shadow,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.t('teamHelpfulTitle'),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: p.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _helpfulCard('VERY_HELPFUL', AppStrings.t('helpfulVery'), p),
+              const SizedBox(height: 10),
+              _helpfulCard('SOMEWHAT', AppStrings.t('helpfulSomewhat'), p),
+              const SizedBox(height: 10),
+              _helpfulCard('NOT_REALLY', AppStrings.t('helpfulNotReally'), p),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        // 5. Big green Post Button
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _submittingReview ? null : _submitReview,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF00875A),
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(50),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(25),
+              ),
+              elevation: 0,
+            ),
+            child: Text(
+              _submittingReview
+                  ? '${AppStrings.t('postAction')}…'
+                  : AppStrings.t('postAction'),
+              style: const TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _speedChip(String key, String label, AppPalette p) {
+    final isSelected = _selectedSpeed == key;
+    return InkWell(
+      onTap: () => setState(() {
+        _selectedSpeed = isSelected ? null : key;
+      }),
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        height: 42,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFF00875A).withValues(alpha: 0.08)
+              : p.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFF00875A)
+                : const Color(0xFFD0D5DD),
+            width: isSelected ? 1.5 : 1.0,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            color: isSelected ? const Color(0xFF00875A) : p.textPrimary,
+          ),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            AppStrings.t('rateTechnicianTitle'),
-            style: TextStyle(fontWeight: FontWeight.w700, color: p.textPrimary),
+    );
+  }
+
+  Widget _helpfulCard(String key, String label, AppPalette p) {
+    final isSelected = _selectedHelpful == key;
+    return InkWell(
+      onTap: () => setState(() {
+        _selectedHelpful = isSelected ? null : key;
+      }),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFF00875A).withValues(alpha: 0.06)
+              : const Color(0xFFF9FAFB),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFF00875A)
+                : const Color(0xFFE4E7EC),
+            width: isSelected ? 1.5 : 1.0,
           ),
-          const SizedBox(height: 4),
-          Text(
-            AppStrings.t('rateTechnicianPrompt'),
-            style: TextStyle(color: p.textSecondary, fontSize: 12.5),
-          ),
-          const SizedBox(height: 10),
-          _starPicker(_pendingStars, readOnly: false),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _reviewComment,
-            maxLines: 2,
-            decoration: InputDecoration(
-              hintText: AppStrings.t('reviewCommentHint'),
-              isDense: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? const Color(0xFF00875A)
+                      : const Color(0xFF98A2B3),
+                  width: 1.8,
+                ),
               ),
+              child: isSelected
+                  ? Center(
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFF00875A),
+                        ),
+                      ),
+                    )
+                  : null,
             ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _submittingReview ? null : _submitReview,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primaryBlue,
-                minimumSize: const Size.fromHeight(46),
-              ),
+            const SizedBox(width: 12),
+            Expanded(
               child: Text(
-                _submittingReview
-                    ? '${AppStrings.t('submitReview')}…'
-                    : AppStrings.t('submitReview'),
+                label,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? const Color(0xFF00875A) : p.textPrimary,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -2360,19 +2859,20 @@ class _BookingTrackingScreenState extends State<BookingTrackingScreen>
   Widget _starPicker(int value, {required bool readOnly}) {
     const amber = Color(0xFFFFB300);
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(5, (i) {
         final filled = i < value;
         final icon = Icon(
           filled ? Icons.star_rounded : Icons.star_border_rounded,
-          size: readOnly ? 20 : 30,
+          size: readOnly ? 24 : 36,
           color: amber,
         );
         if (readOnly) return icon;
         return InkWell(
           onTap: () => setState(() => _pendingStars = i + 1),
+          borderRadius: BorderRadius.circular(20),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: icon,
           ),
         );

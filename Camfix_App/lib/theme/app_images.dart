@@ -2,14 +2,20 @@
 /// Organized by category: logo, banner, service, and qr_code.
 abstract class AppImages {
   // --- Logo & Mascot ---
+  /// Transparent PNG of the complete, full CamFix mascot logo (robot + CAM FIX badge).
   static const String splashTransparent =
       'assets/images/logo/camfix_splash_transparent.png';
+  static const String mascotLogo =
+      'assets/images/logo/camfix_splash_transparent.png';
+  static const String mascotTransparent =
+      'assets/images/logo/camfix_splash_transparent.png';
+  static const String logoNoRobot =
+      'assets/images/logo/camfix_logo_no_robot.png';
   static const String splashBadge =
       'assets/images/logo/camfix_splash_badge.png';
-  static const String mascotLogo = 'assets/images/logo/camfix_mascot_logo.webp';
   static const String robot = 'assets/images/logo/robot.png';
   static const String sharp = 'assets/images/logo/sharp.png';
-  static const String sharpWave = 'assets/images/logo/sharp_wave.png';
+  static const String sharpWave = 'assets/images/logo/sharp.png';
 
   // --- Banner ---
   static const String heroAcTechnician =

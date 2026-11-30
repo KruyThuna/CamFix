@@ -46,6 +46,7 @@ public class SwaggerConfig {
 
                                                 .requestMatchers(
                                                                 "/api/**",
+                                                                "/uploads/**",
                                                                 "/",
                                                                 "/error",
                                                                 "/login",

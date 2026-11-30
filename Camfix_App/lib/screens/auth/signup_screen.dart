@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../l10n/language.dart';
 import '../../services/api_client.dart';
 import '../../services/auth_api.dart';
@@ -7,7 +8,6 @@ import '../../widgets/app_buttons.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/auth_header.dart';
 import '../../widgets/google_signin_button.dart';
-import '../../widgets/otp_sent_dialog.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -55,18 +55,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
     setState(() => _loading = true);
     try {
-      // 1. create the account, 2. email a code to verify the address.
+      // 1. create the account, 2. email a 6-digit real OTP via SMTP to verify the address.
       await AuthApi.instance.register(email, password);
-      final otp = await AuthApi.instance.requestEmailOtp(email);
+      final res = await AuthApi.instance.sendOtp(
+        email,
+        purpose: 'REGISTRATION',
+      );
       if (!mounted) return;
-      await showOtpSentDialog(context,
-          to: email, viaSms: false, devCode: otp.devCode);
-      if (!mounted) return;
-      Navigator.of(context).pushNamed('/verify-email', arguments: {
-        'email': email,
-        'mode': 'signup',
-        'devCode': otp.devCode,
-      });
+      Navigator.of(context).pushNamed(
+        '/verify-email',
+        arguments: {
+          'email': email,
+          'mode': 'signup',
+          if (res['devCode'] != null) 'devCode': res['devCode'],
+        },
+      );
     } on ApiException catch (e) {
       _snack(e.message); // e.g. "Email already registered: …"
     } finally {
@@ -148,15 +151,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     Row(
                       children: [
                         Expanded(
-                            child: Divider(
-                                color: AppColors.white.withValues(alpha: 0.4))),
+                          child: Divider(
+                            color: AppColors.white.withValues(alpha: 0.4),
+                          ),
+                        ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(AppStrings.t('or'), style: AppText.body),
                         ),
                         Expanded(
-                            child: Divider(
-                                color: AppColors.white.withValues(alpha: 0.4))),
+                          child: Divider(
+                            color: AppColors.white.withValues(alpha: 0.4),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 18),
@@ -166,11 +173,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(AppStrings.t('alreadyHaveAccount'),
-                              style: AppText.body),
+                          Text(
+                            AppStrings.t('alreadyHaveAccount'),
+                            style: AppText.body,
+                          ),
                           GestureDetector(
-                            onTap: () => Navigator.of(context)
-                                .pushReplacementNamed('/login'),
+                            onTap: () =>
+                                Navigator.of(context)
+                                    .pushReplacementNamed('/login'),
                             child: Text(
                               AppStrings.t('login'),
                               style: const TextStyle(

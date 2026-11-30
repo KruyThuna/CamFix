@@ -53,9 +53,18 @@ class _LoginScreenState extends State<LoginScreen> with LangAware<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Align(
-                alignment: Alignment.centerRight,
-                child: LanguageToggle(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back, color: p.textPrimary),
+                    tooltip: 'Back to Client App',
+                    onPressed: () {
+                      Navigator.of(context, rootNavigator: true).pop();
+                    },
+                  ),
+                  const LanguageToggle(),
+                ],
               ),
               const SizedBox(height: 4),
               Container(
@@ -126,6 +135,16 @@ class _LoginScreenState extends State<LoginScreen> with LangAware<LoginScreen> {
                     child: Text(AppStrings.t('createAccount')),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () {
+                    Navigator.of(context, rootNavigator: true).pop();
+                  },
+                  icon: const Icon(Icons.person_outline, size: 18),
+                  label: const Text('Back to Client / Customer App'),
+                ),
               ),
             ],
           ),

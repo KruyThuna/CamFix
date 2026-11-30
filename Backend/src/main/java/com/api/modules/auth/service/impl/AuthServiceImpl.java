@@ -23,6 +23,10 @@ import com.api.modules.auth.service.OtpService;
 import com.api.modules.auth.dto.AuthResponse;
 import com.api.modules.auth.dto.EmailOtpRequest;
 import com.api.modules.auth.dto.EmailVerifyRequest;
+import com.api.modules.auth.dto.OtpResponse;
+import com.api.modules.auth.dto.SendOtpRequest;
+import com.api.modules.auth.dto.VerifyOtpRequest;
+import com.api.modules.auth.dto.ResendOtpRequest;
 import com.api.modules.auth.dto.GoogleLoginRequest;
 import com.api.modules.auth.dto.FirebaseLoginRequest;
 import com.api.modules.auth.dto.LoginRequest;
@@ -240,6 +244,59 @@ public class AuthServiceImpl implements AuthService {
             return userRepository.save(u);
         });
         return tokenFor(user, "Email login successful");
+    }
+
+    @Override
+    public OtpResponse sendOtp(SendOtpRequest request) {
+        String email = normaliseEmail(request == null ? null : request.getEmail());
+        String purpose = request != null && request.getPurpose() != null ? request.getPurpose() : "REGISTRATION";
+        String code = otpService.issueEmail(email, purpose);
+        OtpResponse resp = new OtpResponse(true, "Verification code sent successfully");
+        if (otpService.isExposeCode() && code != null) {
+            resp.setDevCode(code);
+        }
+        return resp;
+    }
+
+    @Override
+    public OtpResponse resendOtp(ResendOtpRequest request) {
+        String email = normaliseEmail(request == null ? null : request.getEmail());
+        String purpose = request != null && request.getPurpose() != null ? request.getPurpose() : "REGISTRATION";
+        String code = otpService.issueEmail(email, purpose);
+        OtpResponse resp = new OtpResponse(true, "Verification code resent successfully");
+        if (otpService.isExposeCode() && code != null) {
+            resp.setDevCode(code);
+        }
+        return resp;
+    }
+
+    @Override
+    public OtpResponse verifyOtp(VerifyOtpRequest request) {
+        String email = normaliseEmail(request == null ? null : request.getEmail());
+        String otp = request == null ? null : request.getOtp();
+        requireText(otp, "otp is required");
+        String purpose = request != null && request.getPurpose() != null ? request.getPurpose() : "REGISTRATION";
+
+        boolean verified = otpService.verify(email, otp.trim(), purpose);
+        if (!verified) {
+            throw new InvalidCredentialsException("Invalid verification code");
+        }
+
+        Users user = userRepository.findByEmail(email).orElseGet(() -> {
+            Users u = new Users();
+            u.setEmail(email);
+            String localPart = email.contains("@") ? email.substring(0, email.indexOf('@')) : email;
+            u.setFirstName(localPart);
+            u.setLastName("-");
+            u.setPhoneNumber("email:" + email);
+            u.setPassword(unusablePassword());
+            u.setRole(DEFAULT_ROLE);
+            u.setStatus(DEFAULT_STATUS);
+            return userRepository.save(u);
+        });
+
+        String token = jwtService.generateToken(user.getEmail());
+        return new OtpResponse(true, "Email verified successfully", token, UserResponse.from(user));
     }
 
     // --- Password reset / change --------------------------------------------

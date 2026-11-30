@@ -21,7 +21,7 @@ public class FirebaseTokenVerifier {
     private final RestClient rest = RestClient.create();
     private final String apiKey;
 
-    public FirebaseTokenVerifier(@Value("${app.firebase.api-key:AIzaSyDJj4vfUXUUZTBGlX-wuC0-mYRC-jlUG3M}") String apiKey) {
+    public FirebaseTokenVerifier(@Value("${app.firebase.api-key:AIzaSyCWP1jpIE_jGzRFLn77uhPb3rgcOj1VjVI}") String apiKey) {
         this.apiKey = apiKey == null ? "" : apiKey.trim();
     }
 

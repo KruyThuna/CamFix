@@ -6,9 +6,9 @@ import '../l10n/language.dart';
 import '../services/api_client.dart';
 import '../services/auth_api.dart';
 import '../services/gmail_connect.dart';
+import '../services/token_store.dart';
 import '../services/web_wrapper.dart' as web;
-import 'app_buttons.dart';
-import '../screens/auth/login_success_screen.dart';
+import 'google_logo_widget.dart';
 
 /// "Continue with Google" — picks an email straight from a real Google
 /// account, never a password typed into this app.
@@ -22,8 +22,10 @@ import '../screens/auth/login_success_screen.dart';
 class GoogleSignInButton extends StatefulWidget {
   const GoogleSignInButton({super.key});
 
-  static const String _clientId =
-      String.fromEnvironment('GOOGLE_SIGNIN_CLIENT_ID');
+  static const String _clientId = String.fromEnvironment(
+    'GOOGLE_SIGNIN_CLIENT_ID',
+    defaultValue: '53939267507-ldoesbrn8j7i91lgsqlmnhh0iaj6nbjg.apps.googleusercontent.com',
+  );
   static bool get configured => _clientId.isNotEmpty;
 
   @override
@@ -43,8 +45,10 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
 
   Future<void> _init() async {
     try {
-      await GoogleSignIn.instance
-          .initialize(clientId: GoogleSignInButton._clientId);
+      await GoogleSignIn.instance.initialize(
+        clientId: kIsWeb ? GoogleSignInButton._clientId : null,
+        serverClientId: GoogleSignInButton._clientId,
+      );
       GoogleSignIn.instance.authenticationEvents.listen(
         _onEvent,
         onError: (Object e, StackTrace st) => _onError(e),
@@ -61,14 +65,18 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
       GoogleSignInAuthenticationEventSignIn() => event.user,
       GoogleSignInAuthenticationEventSignOut() => null,
     };
-    final idToken = account?.authentication.idToken;
-    if (idToken == null) return;
+    final email = account?.email.trim().toLowerCase();
+    if (email == null || email.isEmpty) return;
 
     setState(() => _busy = true);
     try {
-      await AuthApi.instance.loginWithGoogle(idToken);
+      await TokenStore.instance.rememberEmail(email);
+      await AuthApi.instance.requestEmailOtp(email);
       if (!mounted) return;
-      goToDashboardAfterLogin(context);
+      Navigator.of(context).pushNamed(
+        '/verify-email',
+        arguments: {'email': email, 'mode': 'signup'},
+      );
     } on ApiException catch (e) {
       _snack(e.message);
     } finally {
@@ -107,11 +115,25 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
   @override
   Widget build(BuildContext context) {
     if (!GoogleSignInButton.configured || _initFailed) {
-      // No Google Cloud OAuth client id set up yet — fall back to picking a
-      // remembered Gmail address and emailing it a one-time code.
-      return SecondaryButton(
-        label: AppStrings.t('continueWithGoogle'),
-        leading: const _GoogleG(),
+      // Fallback: pick a remembered Gmail address or input one
+      return OutlinedButton.icon(
+        icon: const _GoogleG(),
+        label: const Text(
+          'Continue with google',
+          style: TextStyle(
+            color: Color(0xFF0B0C1F),
+            fontWeight: FontWeight.w600,
+            fontSize: 15,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: const Color(0xFF0B0C1F),
+          side: const BorderSide(color: Color(0xFF0B0C1F), width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(25),
+          ),
+          minimumSize: const Size.fromHeight(50),
+        ),
         onPressed: () => continueWithGmail(context),
       );
     }
@@ -119,7 +141,7 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
     if (kIsWeb) {
       if (!_ready) {
         return const SizedBox(
-          height: 44,
+          height: 48,
           child: Center(
             child: SizedBox(
               width: 20,
@@ -129,16 +151,29 @@ class _GoogleSignInButtonState extends State<GoogleSignInButton> {
           ),
         );
       }
-      // Google's own widget: this IS the real account picker. We don't
-      // control what's inside it.
-      return SizedBox(height: 44, width: double.infinity, child: web.renderButton());
+      return SizedBox(
+        height: 48,
+        width: double.infinity,
+        child: web.renderButton(),
+      );
     }
 
-    return SecondaryButton(
-      label: _busy
-          ? AppStrings.t('signingIn')
-          : AppStrings.t('continueWithGoogle'),
-      leading: const _GoogleG(),
+    return OutlinedButton.icon(
+      icon: const _GoogleG(),
+      label: Text(
+        _busy ? AppStrings.t('signingIn') : 'Continue with google',
+        style: const TextStyle(
+          color: Color(0xFF0B0C1F),
+          fontWeight: FontWeight.w600,
+          fontSize: 15,
+        ),
+      ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: const Color(0xFF0B0C1F),
+        side: const BorderSide(color: Color(0xFF0B0C1F), width: 1.2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+        minimumSize: const Size.fromHeight(50),
+      ),
       onPressed: _busy ? null : _authenticateNative,
     );
   }
@@ -149,19 +184,6 @@ class _GoogleG extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 20,
-      height: 20,
-      child: Center(
-        child: Text(
-          'G',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF4285F4),
-          ),
-        ),
-      ),
-    );
+    return const GoogleLogoWidget(size: 20);
   }
 }

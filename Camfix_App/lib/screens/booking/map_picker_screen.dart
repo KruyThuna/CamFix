@@ -100,12 +100,15 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   /// sees a real address instead of raw numbers once a point is picked.
   Future<void> _resolveAddress(LatLng point) async {
     setState(() => _resolvingAddress = true);
-    final label =
-        await GeocodingApi.instance.reverse(point.latitude, point.longitude);
+    final label = await GeocodingApi.instance.reverse(
+      point.latitude,
+      point.longitude,
+    );
     if (!mounted || _picked != point) return;
     setState(() => _resolvingAddress = false);
     _suppressNextChange = true;
-    _searchController.text = label ??
+    _searchController.text =
+        label ??
         '${point.latitude.toStringAsFixed(6)}, ${point.longitude.toStringAsFixed(6)}';
   }
 
@@ -182,7 +185,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.camfix_app',
+                userAgentPackageName: 'com.cam.camfix_app',
                 maxZoom: 19,
               ),
               if (_picked != null)
@@ -193,8 +196,11 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                       width: 44,
                       height: 44,
                       alignment: Alignment.topCenter,
-                      child: const Icon(Icons.location_on,
-                          size: 44, color: AppColors.primaryBlue),
+                      child: const Icon(
+                        Icons.location_on,
+                        size: 44,
+                        color: AppColors.primaryBlue,
+                      ),
                     ),
                   ],
                 ),
@@ -215,8 +221,10 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                   children: [
                     Row(
                       children: [
-                        _circle(Icons.arrow_back,
-                            () => Navigator.of(context).maybePop()),
+                        _circle(
+                          Icons.arrow_back,
+                          () => Navigator.of(context).maybePop(),
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Container(
@@ -226,22 +234,28 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
-                                    color: p.shadow,
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2)),
+                                  color: p.shadow,
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
                               ],
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.search,
-                                    size: 18, color: p.textSecondary),
+                                Icon(
+                                  Icons.search,
+                                  size: 18,
+                                  color: p.textSecondary,
+                                ),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: TextField(
                                     controller: _searchController,
                                     onChanged: _onSearchChanged,
                                     style: TextStyle(
-                                        fontSize: 13, color: p.textPrimary),
+                                      fontSize: 13,
+                                      color: p.textPrimary,
+                                    ),
                                     decoration: InputDecoration(
                                       isDense: true,
                                       border: InputBorder.none,
@@ -249,7 +263,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                                           ? AppStrings.t('gettingLocation')
                                           : AppStrings.t('searchLocationHint'),
                                       hintStyle: TextStyle(
-                                          fontSize: 13, color: p.textSecondary),
+                                        fontSize: 13,
+                                        color: p.textSecondary,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -260,14 +276,18 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                                       width: 14,
                                       height: 14,
                                       child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: p.textSecondary),
+                                        strokeWidth: 2,
+                                        color: p.textSecondary,
+                                      ),
                                     ),
                                   )
                                 else if (_searchController.text.isNotEmpty)
                                   IconButton(
-                                    icon: Icon(Icons.close,
-                                        size: 16, color: p.textSecondary),
+                                    icon: Icon(
+                                      Icons.close,
+                                      size: 16,
+                                      color: p.textSecondary,
+                                    ),
                                     onPressed: () {
                                       _debounce?.cancel();
                                       _searchController.clear();
@@ -289,9 +309,10 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                                color: p.shadow,
-                                blurRadius: 10,
-                                offset: const Offset(0, 4)),
+                              color: p.shadow,
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
                           ],
                         ),
                         child: ListView.separated(
@@ -306,11 +327,16 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                               onTap: () => _selectResult(r),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 10),
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
                                 child: Row(
                                   children: [
-                                    Icon(Icons.place_outlined,
-                                        size: 16, color: p.textSecondary),
+                                    Icon(
+                                      Icons.place_outlined,
+                                      size: 16,
+                                      color: p.textSecondary,
+                                    ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
@@ -318,8 +344,9 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: p.textPrimary),
+                                          fontSize: 12.5,
+                                          color: p.textPrimary,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -354,9 +381,10 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                            color: p.shadow,
-                            blurRadius: 8,
-                            offset: const Offset(0, 2)),
+                          color: p.shadow,
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
                       ],
                     ),
                     child: _locating
@@ -364,8 +392,11 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
                             padding: EdgeInsets.all(14),
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.my_location,
-                            color: AppColors.primaryBlue, size: 22),
+                        : const Icon(
+                            Icons.my_location,
+                            color: AppColors.primaryBlue,
+                            size: 22,
+                          ),
                   ),
                 ),
               ),
@@ -409,7 +440,10 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-                color: p.shadow, blurRadius: 8, offset: const Offset(0, 2)),
+              color: p.shadow,
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
           ],
         ),
         child: Icon(icon, color: p.textPrimary, size: 20),

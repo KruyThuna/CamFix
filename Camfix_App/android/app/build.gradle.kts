@@ -15,7 +15,7 @@ val mapsApiKey: String = rootProject.file("local.properties")
     ?: ""
 
 android {
-    namespace = "com.example.camfix_app"
+    namespace = "com.cam.camfix_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.camfix_app"
+        applicationId = "com.cam.camfix_app"
 
         minSdk = maxOf(23, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
