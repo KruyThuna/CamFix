@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - camfix-update
     paths:
       - 'Camfix_App/**'
     tags:

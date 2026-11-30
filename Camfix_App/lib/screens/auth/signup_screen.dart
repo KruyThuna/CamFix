@@ -39,7 +39,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _signUp() async {
-    final email = _email.text.trim();
+    final email = _email.text.trim().toLowerCase();
     final password = _password.text;
     if (email.isEmpty || !email.contains('@')) {
       _snack(AppStrings.t('errEnterValidEmail'));

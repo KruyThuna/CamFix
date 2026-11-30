@@ -31,8 +31,11 @@ class AuthApi {
 
   /// `POST /api/auth/login` — email + password. Stores the JWT on success.
   Future<String> login(String email, String password) async {
+    final cleanEmail = email.contains('@')
+        ? email.trim().toLowerCase()
+        : email.trim();
     final json = await _client.postJson('/api/auth/login', {
-      'email': email,
+      'email': cleanEmail,
       'password': password,
     });
     return _storeToken(json);
@@ -42,20 +45,18 @@ class AuthApi {
   /// Google account picker via `google_sign_in`) for our JWT. Stores the JWT
   /// on success.
   Future<String> loginWithGoogle(String idToken) async {
-    final json = await _client.postJson(
-      '/api/auth/google',
-      {'idToken': idToken},
-    );
+    final json = await _client.postJson('/api/auth/google', {
+      'idToken': idToken,
+    });
     return _storeToken(json);
   }
 
   /// `POST /api/auth/firebase-phone` — exchange a Firebase ID token (from Firebase
   /// Phone Auth) for our JWT. Stores the JWT on success.
   Future<String> loginWithFirebasePhone(String idToken) async {
-    final json = await _client.postJson(
-      '/api/auth/firebase-phone',
-      {'idToken': idToken},
-    );
+    final json = await _client.postJson('/api/auth/firebase-phone', {
+      'idToken': idToken,
+    });
     return _storeToken(json);
   }
 
@@ -161,7 +162,10 @@ class AuthApi {
   }
 
   /// `POST /api/auth/resend-otp` — resend 6-digit email OTP with cooldown.
-  Future<Map<String, dynamic>> resendOtp(String email, {String? purpose}) async {
+  Future<Map<String, dynamic>> resendOtp(
+    String email, {
+    String? purpose,
+  }) async {
     return _client.postJson('/api/auth/resend-otp', {
       'email': email,
       if (purpose != null) 'purpose': purpose,
@@ -171,10 +175,10 @@ class AuthApi {
   /// `POST /api/auth/email/verify-otp` — verifies [code]; on success stores the
   /// JWT and returns it. First verification for an address also creates the user.
   Future<String> verifyEmailOtp(String email, String code) async {
-    final json = await _client.postJson(
-      '/api/auth/email/verify-otp',
-      {'email': email, 'code': code},
-    );
+    final json = await _client.postJson('/api/auth/email/verify-otp', {
+      'email': email,
+      'code': code,
+    });
     return _storeToken(json);
   }
 
@@ -190,7 +194,9 @@ class AuthApi {
   }
 
   Future<OtpRequestResult> _requestOtp(
-      String path, Map<String, dynamic> body) async {
+    String path,
+    Map<String, dynamic> body,
+  ) async {
     final json = await _client.postJson(path, body);
     return OtpRequestResult(
       message: (json['message'] ?? 'OTP sent').toString(),
@@ -201,10 +207,10 @@ class AuthApi {
   /// `POST /api/auth/phone/verify-otp` — verifies [code]; on success stores the
   /// JWT and returns it. First verification for a number also creates the user.
   Future<String> verifyPhoneOtp(String phoneNumber, String code) async {
-    final json = await _client.postJson(
-      '/api/auth/phone/verify-otp',
-      {'phoneNumber': phoneNumber, 'code': code},
-    );
+    final json = await _client.postJson('/api/auth/phone/verify-otp', {
+      'phoneNumber': phoneNumber,
+      'code': code,
+    });
     return _storeToken(json);
   }
 }

@@ -64,7 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _loading = true);
     try {
-      await AuthApi.instance.login(input, password);
+      final emailNormalized = input.contains('@') ? input.toLowerCase() : input;
+      await AuthApi.instance.login(emailNormalized, password);
       if (!mounted) return;
       goToDashboardAfterLogin(context);
     } on ApiException catch (e) {
@@ -210,7 +211,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       AppTextField(
-                        hint: AppStrings.t('email'),
+                        hint: AppStrings.t('emailOrPhone'),
                         icon: Icons.email_outlined,
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,

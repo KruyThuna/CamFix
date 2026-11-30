@@ -31,7 +31,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _send() async {
-    final email = _email.text.trim();
+    final email = _email.text.trim().toLowerCase();
     if (email.isEmpty || !email.contains('@')) {
       _snack(AppStrings.t('errEnterValidEmail'));
       return;
