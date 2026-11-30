@@ -1,5 +1,4 @@
-build/*
-!build/libs/api.jar
+build/
 .gradle/
 target/
 *.iml
@@ -9,3 +8,4 @@ target/
 .project
 .settings/
 run-with-otp-delivery.ps1
+local.properties

@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - camfix-update
     paths:
       - 'Backend/**'
       - 'docker-compose.yml'
+      - '.github/workflows/backend-docker.yml'
   workflow_dispatch:
 
 permissions:
