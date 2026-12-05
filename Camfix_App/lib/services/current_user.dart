@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../models/user_info.dart';
 import 'api_client.dart';
+import 'profile_image.dart';
+import 'saved_card_store.dart';
+import 'search_history_store.dart';
 import 'token_store.dart';
 
 /// Holds the signed-in user's profile, refreshed from `GET /api/auth/me`.
@@ -33,7 +36,10 @@ class CurrentUser extends ChangeNotifier {
       // launch shows the login flow instead of a broken signed-in state.
       // Any other error (server down, no network) leaves the token in place.
       if (e.statusCode == 401) {
-        await TokenStore.instance.clear();
+        await TokenStore.instance.clear(clearEmails: true);
+        await SearchHistoryStore.instance.clear();
+        await SavedCardStore.instance.clear();
+        await ProfileImage.instance.clear();
         _value = null;
       }
     } finally {

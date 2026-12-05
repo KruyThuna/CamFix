@@ -1,0 +1,10 @@
+# Copy this file to %USERPROFILE%\.cloudflared\config.yml.
+# Keep the real credentials JSON outside this repository.
+tunnel: cfbd5ee5-ba35-405f-8ef5-5140befba60a
+credentials-file: C:\Users\YOUR_USERNAME\.cloudflared\cfbd5ee5-ba35-405f-8ef5-5140befba60a.json
+protocol: http2
+
+ingress:
+  - hostname: api.camonline.store
+    service: http://127.0.0.1:8081
+  - service: http_status:404

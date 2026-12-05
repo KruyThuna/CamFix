@@ -29,8 +29,9 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>camfix_app</title>
+  <title>CAM FIX</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="google-signin-client_id" content="907576615343-rksrhn5fum06hc619mdmrr59dtsi5s32.apps.googleusercontent.com">
 
   <!-- google_maps_flutter (web): paste your Maps JavaScript API key below to
        power the live-tracking map on web. Left blank = OpenStreetMap fallback.
@@ -46,6 +47,25 @@
         document.head.appendChild(s);
       }
     })();
+  </script>
+  <!-- Suppress transient browser resize / DevTools inspect ViewInsets assertion -->
+  <script>
+    window.addEventListener('unhandledrejection', function (e) {
+      if (e && e.reason && (
+        String(e.reason).indexOf('ViewInsets cannot be negative') !== -1 ||
+        String(e.reason).indexOf('_viewInsets.isNonNegative') !== -1
+      )) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener('error', function (e) {
+      if (e && e.message && (
+        e.message.indexOf('ViewInsets cannot be negative') !== -1 ||
+        e.message.indexOf('_viewInsets.isNonNegative') !== -1
+      )) {
+        e.preventDefault();
+      }
+    });
   </script>
 </head>
 <body>

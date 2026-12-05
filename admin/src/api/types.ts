@@ -20,7 +20,7 @@ export interface Technician {
   id: number;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phoneNumber: string;
   category: string;
   serviceArea: string;
@@ -38,6 +38,10 @@ export interface Technician {
   approvedAt: string | null;
   rejectionReason: string | null;
   identityEmailVerified: boolean;
+  hasIdCard?: boolean;
+  hasFacePhoto?: boolean;
+  bannerUrl?: string | null;
+  bannerTitle?: string | null;
 }
 
 export interface TechnicianLocation {
@@ -53,7 +57,7 @@ export interface TechnicianLocation {
 export interface TechnicianInput {
   firstName: string;
   lastName: string;
-  email: string;
+  email?: string | null;
   phoneNumber: string;
   category: string;
   serviceArea: string;
@@ -82,6 +86,7 @@ export interface Job {
   assignedAt: string | null;
   completedAt: string | null;
   notes: string | null;
+  photoUrl?: string | null;
 }
 
 export interface JobInput {
@@ -110,7 +115,7 @@ export interface UserInfo {
   id: number;
   firstName: string;
   lastName: string;
-  email: string;
+  email: string | null;
   phoneNumber: string;
   role: string;
   status: string;

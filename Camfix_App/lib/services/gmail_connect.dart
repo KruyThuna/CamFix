@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/app_strings.dart';
+import '../l10n/language.dart';
 import '../theme/app_theme.dart';
-import '../widgets/otp_sent_dialog.dart';
 import 'api_client.dart';
 import 'auth_api.dart';
 import 'token_store.dart';
@@ -25,14 +24,10 @@ Future<void> continueWithGmail(BuildContext context) async {
   try {
     final otp = await AuthApi.instance.requestEmailOtp(email);
     if (!context.mounted) return;
-    await showOtpSentDialog(context,
-        to: email, viaSms: false, devCode: otp.devCode);
-    if (!context.mounted) return;
-    navigator.pushNamed('/verify-email', arguments: {
-      'email': email,
-      'mode': 'signup',
-      'devCode': otp.devCode,
-    });
+    navigator.pushNamed(
+      '/verify-email',
+      arguments: {'email': email, 'mode': 'signup', 'devCode': otp.devCode},
+    );
   } on ApiException catch (e) {
     messenger
       ..hideCurrentSnackBar()
@@ -171,10 +166,7 @@ class _AccountSheetState extends State<_AccountSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final email in _known) ...[
-          _divider(p),
-          _accountRow(p, email),
-        ],
+        for (final email in _known) ...[_divider(p), _accountRow(p, email)],
         _divider(p),
         _actionRow(
           p,
@@ -198,13 +190,17 @@ class _AccountSheetState extends State<_AccountSheet> {
     );
   }
 
-  Widget _divider(AppPalette p) =>
-      Divider(height: 1, thickness: 1, color: p.border, indent: 20, endIndent: 20);
+  Widget _divider(AppPalette p) => Divider(
+    height: 1,
+    thickness: 1,
+    color: p.border,
+    indent: 20,
+    endIndent: 20,
+  );
 
   Widget _accountRow(AppPalette p, String email) {
     return InkWell(
-      onTap: () =>
-          _removeMode ? _remove(email) : Navigator.pop(context, email),
+      onTap: () => _removeMode ? _remove(email) : Navigator.pop(context, email),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Row(
@@ -243,18 +239,22 @@ class _AccountSheetState extends State<_AccountSheet> {
             if (_removeMode)
               Icon(Icons.close, size: 20, color: p.textSecondary)
             else
-              Text('Signed out',
-                  style: TextStyle(fontSize: 12, color: p.textSecondary)),
+              Text(
+                'Signed out',
+                style: TextStyle(fontSize: 12, color: p.textSecondary),
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget _actionRow(AppPalette p,
-      {required IconData icon,
-      required String label,
-      required VoidCallback onTap}) {
+  Widget _actionRow(
+    AppPalette p, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
     return InkWell(
       onTap: onTap,
       child: Padding(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../theme/app_images.dart';
 import '../theme/app_theme.dart';
 import 'app_buttons.dart';
 
@@ -50,7 +52,9 @@ class _AuthHeaderState extends State<AuthHeader> with TickerProviderStateMixin {
 
   Animation<double> _phase(double start, double end, Curve curve) =>
       CurvedAnimation(
-          parent: _intro, curve: Interval(start, end, curve: curve));
+        parent: _intro,
+        curve: Interval(start, end, curve: curve),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +75,7 @@ class _AuthHeaderState extends State<AuthHeader> with TickerProviderStateMixin {
             child: FadeTransition(
               opacity: ribbon,
               child: Image.asset(
-                'assets/images/sharp.png',
+                AppImages.sharp,
                 fit: BoxFit.cover,
                 height: 580,
               ),
@@ -89,17 +93,18 @@ class _AuthHeaderState extends State<AuthHeader> with TickerProviderStateMixin {
             child: FadeTransition(
               opacity: robot,
               child: SlideTransition(
-                position: Tween(begin: const Offset(0, .12), end: Offset.zero)
-                    .animate(robot),
+                position: Tween(
+                  begin: const Offset(0, .12),
+                  end: Offset.zero,
+                ).animate(robot),
                 child: const SizedBox(
                   height: 350,
-                  child: Image(image: AssetImage('assets/images/robot.png')),
+                  child: Image(image: AssetImage(AppImages.robot)),
                 ),
               ),
             ),
           ),
-          // CAMFIX logo badge, overlapping the sheet edge below - pops in,
-          // then breathes.
+          // CAMFIX logo badge on robot chest - pops in, then breathes.
           Positioned(
             bottom: -34,
             child: ScaleTransition(
@@ -127,9 +132,14 @@ class _AuthHeaderState extends State<AuthHeader> with TickerProviderStateMixin {
                   ),
                   child: ClipOval(
                     child: Image.asset(
-                      'assets/images/camfix_mascot_logo.webp',
-                      fit: BoxFit.cover,
+                      AppImages.splashTransparent,
+                      fit: BoxFit.contain,
                       semanticLabel: 'CamFix',
+                      errorBuilder: (ctx, err, st) => const Icon(
+                        Icons.handyman,
+                        size: 56,
+                        color: AppColors.primaryBlue,
+                      ),
                     ),
                   ),
                 ),

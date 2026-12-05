@@ -9,7 +9,7 @@ import {
   updateJob,
 } from '../api/jobs';
 import { listTechnicians } from '../api/technicians';
-import { errorMessage } from '../api/client';
+import { errorMessage, resolveImageUrl } from '../api/client';
 import type { JobStatus } from '../api/types';
 import { JobStatusBadge } from '../components/StatusBadge';
 import { JobForm } from '../components/JobForm';
@@ -183,6 +183,14 @@ export function JobDetailPage() {
               <dd>{j.address ?? '—'}</dd>
               <dt>Notes</dt>
               <dd>{j.notes ?? '—'}</dd>
+              <dt>Photo Attachment</dt>
+              <dd>
+                {j.photoUrl ? (
+                  <a href={resolveImageUrl(j.photoUrl)} target="_blank" rel="noopener noreferrer">
+                    <img src={resolveImageUrl(j.photoUrl)} alt="Issue photo" style={{ maxWidth: 300, maxHeight: 200, borderRadius: 8, display: 'block', marginTop: 4, border: '1px solid #ddd' }} />
+                  </a>
+                ) : '�'}
+              </dd>
               <dt>Created</dt>
               <dd>{fmtDate(j.createdAt)}</dd>
               <dt>Scheduled</dt>

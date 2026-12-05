@@ -1,0 +1,4 @@
+seeds/
+migrations/
+*.md
+.git*

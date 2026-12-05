@@ -1,15 +1,11 @@
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
 }
 
 // google_maps_flutter needs the Maps key in the manifest at build time.
-// Put `MAPS_API_KEY=...` in android/local.properties (git-ignored); absent =
-// the app uses the keyless OpenStreetMap map. See GOOGLE_MAPS_SETUP.md.
-//
-// Parsed by hand (no java.util.Properties) because the Kotlin DSL script
-// compiler under AGP 9 fails to resolve that import here.
+// Put MAPS_API_KEY=... in android/local.properties.
 val mapsApiKey: String = rootProject.file("local.properties")
     .takeIf { it.exists() }
     ?.readLines()
@@ -19,7 +15,7 @@ val mapsApiKey: String = rootProject.file("local.properties")
     ?: ""
 
 android {
-    namespace = "com.example.camfix_app"
+    namespace = "com.cam.camfix_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -29,10 +25,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.camfix_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.cam.camfix_app"
+
         minSdk = maxOf(23, flutter.minSdkVersion)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -43,8 +37,6 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

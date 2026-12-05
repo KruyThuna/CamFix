@@ -10,12 +10,13 @@ import {
   resetTechnicianPassword,
   suspendTechnician,
   updateTechnician,
+  deleteTechnicianBanner,
 } from '../api/technicians';
-import { errorMessage } from '../api/client';
+import { errorMessage, resolveImageUrl } from '../api/client';
 import { AccountBadge, ApprovalBadge, Badge } from '../components/StatusBadge';
 import { TechnicianForm } from '../components/TechnicianForm';
 import { TechnicianIdCard } from '../components/TechnicianIdCard';
-import { fmtDate, fmtRelative } from '../lib/format';
+import { fmtDate, fmtEmail, fmtRelative } from '../lib/format';
 
 export function TechnicianDetailPage() {
   const { id } = useParams();
@@ -110,7 +111,7 @@ export function TechnicianDetailPage() {
       {actionError && <p className="error-text">{actionError}</p>}
 
       <div className="stack">
-        <TechnicianIdCard id={techId} identityEmailVerified={t.identityEmailVerified} />
+        <TechnicianIdCard id={techId} identityEmailVerified={t.identityEmailVerified} onUpdated={invalidate} />
         <div className="card pad">
           <div className="inline" style={{ marginBottom: 14 }}>
             <ApprovalBadge status={t.approvalStatus} />
@@ -223,7 +224,7 @@ export function TechnicianDetailPage() {
             <h2 style={{ marginBottom: 14 }}>Profile</h2>
             <dl className="kv">
               <dt>Email</dt>
-              <dd>{t.email}</dd>
+              <dd>{fmtEmail(t.email)}</dd>
               <dt>Phone</dt>
               <dd>{t.phoneNumber}</dd>
               <dt>Category</dt>
@@ -262,6 +263,32 @@ export function TechnicianDetailPage() {
             </p>
           ) : (
             <p className="muted">No location reported yet.</p>
+          )}
+        </div>
+
+        <div className="card pad">
+          <h2 style={{ marginBottom: 14 }}>Promotional Banner</h2>
+          {t.bannerUrl ? (
+            <div>
+              <img
+                src={resolveImageUrl(t.bannerUrl)}
+                alt={t.bannerTitle ?? 'Technician Banner'}
+                style={{ width: '100%', maxHeight: 180, objectFit: 'cover', borderRadius: 8, marginBottom: 8 }}
+              />
+              <p style={{ margin: '4px 0 12px', fontWeight: 600 }}>{t.bannerTitle ?? 'No title'}</p>
+              <button
+                className="danger"
+                onClick={() => {
+                  if (window.confirm('Delete this technician banner?')) {
+                    act(() => deleteTechnicianBanner(techId));
+                  }
+                }}
+              >
+                Remove Banner
+              </button>
+            </div>
+          ) : (
+            <p className="muted">No promotional banner uploaded by technician.</p>
           )}
         </div>
       </div>

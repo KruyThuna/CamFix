@@ -1,0 +1,45 @@
+name: Deploy Admin to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'admin/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: admin/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Admin Portal
+        env:
+          VITE_API_BASE_URL: https://api.camonline.store
+        run: npm run build
+
+      - name: Deploy to GitHub Pages (gh-pages branch)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./admin/dist
+          cname: admin.camonline.store

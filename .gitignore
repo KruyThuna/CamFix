@@ -1,7 +1,41 @@
+# Environment secrets
+.env
+*.env
+*.pem
+*.json.key
+local.properties
+**/local.properties
+remote_config.json
 
+# Cloudflare & runtime logs
+.runtime/
+.cloudflared/
 *.log
 *.err
 
 # Generated Android build output and device diagnostics
 **/android/build/
 bugreport-*.zip
+
+*.pid
+
+# APK binaries (built by CI/CD)
+*.apk
+Camfix_Latest.apk
+*.exe
+
+# Node / Admin
+admin/node_modules/
+admin/dist/
+
+# Flutter
+Camfix_App/build/
+Camfix_App/.dart_tool/
+Camfix_App/.flutter-plugins
+Camfix_App/.flutter-plugins-dependencies
+Camfix_App/test/failures/
+
+# Backend & Gradle
+Backend/build/
+Backend/.gradle/
+.gradle/

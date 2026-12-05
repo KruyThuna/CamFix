@@ -29,6 +29,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-mail")
 
     developmentOnly("org.springframework.boot:spring-boot-devtools")
@@ -38,6 +39,7 @@ dependencies {
     runtimeOnly("org.xerial:sqlite-jdbc")
 
     implementation("com.mysql:mysql-connector-j")
+    implementation("com.google.firebase:firebase-admin:9.4.1")
 
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1")
 
