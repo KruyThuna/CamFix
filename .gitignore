@@ -12,6 +12,11 @@ remote_config.json
 .cloudflared/
 *.log
 *.err
+
+# Generated Android build output and device diagnostics
+**/android/build/
+bugreport-*.zip
+
 *.pid
 
 # APK binaries (built by CI/CD)
