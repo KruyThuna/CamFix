@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_strings.dart';
 import '../services/api_client.dart';
 import '../services/auth_api.dart';
@@ -52,6 +53,20 @@ class _LoginScreenState extends State<LoginScreen> {
       _snack(e.message); // e.g. "Invalid email or password"
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _continueAsTechnician() async {
+    try {
+      final opened = await launchUrl(
+        Uri.parse('camfixtech://app/'),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && mounted) {
+        _snack(AppStrings.t('technicianAppUnavailable'));
+      }
+    } catch (_) {
+      if (mounted) _snack(AppStrings.t('technicianAppUnavailable'));
     }
   }
 
@@ -172,6 +187,27 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 18),
                       const GoogleSignInButton(),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: OutlinedButton.icon(
+                          onPressed: _continueAsTechnician,
+                          icon: const Icon(Icons.handyman_outlined, size: 19),
+                          label: Text(AppStrings.t('continueAsTechnician')),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.white,
+                            side: BorderSide(
+                              color: AppColors.white.withValues(alpha: 0.75),
+                            ),
+                            shape: const StadiumBorder(),
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       Center(
                         child: Row(
