@@ -3,6 +3,9 @@
     "claudeCode.useTerminal": true,
     "java.compile.nullAnalysis.mode": "automatic",
     "java.configuration.updateBuildConfiguration": "automatic",
+    "files.exclude": {
+        "**/.claude": true
+    },
     "files.associations": {
         "version": "plaintext",
         "**/version": "plaintext",
